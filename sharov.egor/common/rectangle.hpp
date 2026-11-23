@@ -14,6 +14,7 @@ namespace sharov {
     void move(const point_t &position) override;
     void move(double dx, double dy) override;
     void scale(double coefficient) override;
+    Shape *clone() const override;
 
   private:
     double width_;

@@ -40,4 +40,8 @@ namespace sharov {
     verticalDiagonal_ *= coefficient;
   }
 
+  Shape *Diamond::clone() const
+  {
+    return new Diamond(*this);
+  }
 }

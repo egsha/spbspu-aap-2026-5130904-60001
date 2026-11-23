@@ -37,4 +37,8 @@ namespace sharov {
     side_ *= coefficient;
   }
 
+  Shape *Square::clone() const
+  {
+    return new Square(*this);
+  }
 }

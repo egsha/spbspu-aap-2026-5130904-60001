@@ -112,6 +112,11 @@ namespace {
 
     void scale(double) override
     {}
+
+    sharov::Shape *clone() const override
+    {
+      return new DestructionProbe(*this);
+    }
   };
 
   void testRectangle()

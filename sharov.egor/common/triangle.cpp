@@ -79,4 +79,8 @@ namespace sharov {
     third_ = getScaledPoint(third_, centroid, coefficient);
   }
 
+  Shape *Triangle::clone() const
+  {
+    return new Triangle(*this);
+  }
 }

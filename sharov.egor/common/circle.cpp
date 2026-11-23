@@ -37,4 +37,8 @@ namespace sharov {
     radius_ *= coefficient;
   }
 
+  Shape *Circle::clone() const
+  {
+    return new Circle(*this);
+  }
 }

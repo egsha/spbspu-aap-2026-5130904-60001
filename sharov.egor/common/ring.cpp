@@ -43,4 +43,8 @@ namespace sharov {
     innerRadius_ *= coefficient;
   }
 
+  Shape *Ring::clone() const
+  {
+    return new Ring(*this);
+  }
 }

@@ -40,4 +40,8 @@ namespace sharov {
     verticalRadius_ *= coefficient;
   }
 
+  Shape *Ellipse::clone() const
+  {
+    return new Ellipse(*this);
+  }
 }
