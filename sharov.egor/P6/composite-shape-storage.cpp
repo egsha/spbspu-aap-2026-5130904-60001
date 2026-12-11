@@ -73,11 +73,11 @@ namespace sharov {
     if (required <= capacity_) {
       return;
     }
-    std::size_t newCapacity = capacity_ == 0 ? 1 : capacity_ * 2;
-    if (newCapacity < required) {
-      newCapacity = required;
+    std::size_t new_capacity = capacity_ == 0 ? 1 : capacity_ * 2;
+    if (new_capacity < required) {
+      new_capacity = required;
     }
-    reserve(newCapacity);
+    reserve(new_capacity);
   }
 
   void CompositeShape::insertAt(std::size_t index, Shape *shape)

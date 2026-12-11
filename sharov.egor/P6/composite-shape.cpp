@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <stdexcept>
 
-#include <shape-utils.hpp>
+#include "../common/shape-utils.hpp"
 
 namespace sharov {
   CompositeShape::CompositeShape():
@@ -204,31 +204,31 @@ namespace sharov {
       throw std::logic_error("composite shape is empty");
     }
     const rectangle_t firstFrame = shapes_[0]->getFrameRect();
-    double minimumX = firstFrame.pos.x - firstFrame.width * HALF;
-    double maximumX = firstFrame.pos.x + firstFrame.width * HALF;
-    double minimumY = firstFrame.pos.y - firstFrame.height * HALF;
-    double maximumY = firstFrame.pos.y + firstFrame.height * HALF;
+    double minimum_x = firstFrame.pos.x - firstFrame.width * HALF;
+    double maximum_x = firstFrame.pos.x + firstFrame.width * HALF;
+    double minimum_y = firstFrame.pos.y - firstFrame.height * HALF;
+    double maximum_y = firstFrame.pos.y + firstFrame.height * HALF;
     for (std::size_t i = 1; i < size_; ++i) {
       const rectangle_t frameRect = shapes_[i]->getFrameRect();
       const double left = frameRect.pos.x - frameRect.width / 2.0;
       const double right = frameRect.pos.x + frameRect.width / 2.0;
       const double bottom = frameRect.pos.y - frameRect.height / 2.0;
       const double top = frameRect.pos.y + frameRect.height / 2.0;
-      if (left < minimumX) {
-        minimumX = left;
+      if (left < minimum_x) {
+        minimum_x = left;
       }
-      if (right > maximumX) {
-        maximumX = right;
+      if (right > maximum_x) {
+        maximum_x = right;
       }
-      if (bottom < minimumY) {
-        minimumY = bottom;
+      if (bottom < minimum_y) {
+        minimum_y = bottom;
       }
-      if (top > maximumY) {
-        maximumY = top;
+      if (top > maximum_y) {
+        maximum_y = top;
       }
     }
-    const point_t center{(minimumX + maximumX) / 2.0, (minimumY + maximumY) / 2.0};
-    return rectangle_t{maximumX - minimumX, maximumY - minimumY, center};
+    const point_t center{(minimum_x + maximum_x) / 2.0, (minimum_y + maximum_y) / 2.0};
+    return rectangle_t{maximum_x - minimum_x, maximum_y - minimum_y, center};
   }
 
   void CompositeShape::move(const point_t &position)

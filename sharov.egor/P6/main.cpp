@@ -3,14 +3,14 @@
 #include <iomanip>
 #include <iostream>
 
-#include <circle.hpp>
-#include <diamond.hpp>
-#include <ellipse.hpp>
-#include <rectangle.hpp>
-#include <ring.hpp>
-#include <shape.hpp>
-#include <square.hpp>
-#include <triangle.hpp>
+#include "../common/circle.hpp"
+#include "../common/diamond.hpp"
+#include "../common/ellipse.hpp"
+#include "../common/rectangle.hpp"
+#include "../common/ring.hpp"
+#include "../common/shape.hpp"
+#include "../common/square.hpp"
+#include "../common/triangle.hpp"
 
 #include "composite-shape.hpp"
 
@@ -39,10 +39,10 @@ namespace sharov {
     constexpr point_t TRIANGLE_SECOND{TRIANGLE_LEG_X, 0.0};
     constexpr point_t TRIANGLE_THIRD{0.0, TRIANGLE_LEG_Y};
 
-    void printFrameRect(const rectangle_t &frameRect)
+    void printFrameRect(const rectangle_t &frame_rect)
     {
-      std::cout << "pos = (" << frameRect.pos.x << ", " << frameRect.pos.y << "), width = " << frameRect.width
-                << ", height = " << frameRect.height;
+      std::cout << "pos = (" << frame_rect.pos.x << ", " << frame_rect.pos.y << "), width = " << frame_rect.width
+                << ", height = " << frame_rect.height;
     }
 
     void printReport(const char *const title, const CompositeShape &composite, const char *const *const names)
@@ -97,11 +97,11 @@ namespace sharov {
       std::cout << std::fixed << std::setprecision(4);
       printReport("Shapes before scaling:", composite, names);
 
-      double pointX = 0.0;
-      double pointY = 0.0;
+      double point_x = 0.0;
+      double point_y = 0.0;
       double coefficient = 0.0;
       std::cout << "\nEnter the scaling point and the coefficient (x y coefficient): ";
-      if (!(std::cin >> pointX >> pointY >> coefficient)) {
+      if (!(std::cin >> point_x >> point_y >> coefficient)) {
         std::cerr << "error: failed to read the scaling point and the coefficient\n";
         return 1;
       }
@@ -110,12 +110,12 @@ namespace sharov {
         return 2;
       }
 
-      Shape &polymorphicShape = composite;
-      scaleShape(polymorphicShape, point_t{pointX, pointY}, coefficient);
+      Shape &polymorphic_shape = composite;
+      scaleShape(polymorphic_shape, point_t{point_x, point_y}, coefficient);
       printReport("\nShapes after scaling:", composite, names);
 
       CompositeShape copy(composite);
-      scaleShape(copy, point_t{pointX, pointY}, coefficient);
+      scaleShape(copy, point_t{point_x, point_y}, coefficient);
       std::cout << "\nDeep copy through clone(), then scaled again about the same point:\n";
       std::cout << "  copy total area = " << copy.getArea() << "\n";
       std::cout << "  copy common frame rect: ";

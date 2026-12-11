@@ -6,15 +6,15 @@
 #include <type_traits>
 #include <utility>
 
-#include <circle.hpp>
-#include <diamond.hpp>
-#include <ellipse.hpp>
-#include <rectangle.hpp>
-#include <ring.hpp>
-#include <shape-utils.hpp>
-#include <shape.hpp>
-#include <square.hpp>
-#include <triangle.hpp>
+#include "../common/circle.hpp"
+#include "../common/diamond.hpp"
+#include "../common/ellipse.hpp"
+#include "../common/rectangle.hpp"
+#include "../common/ring.hpp"
+#include "../common/shape-utils.hpp"
+#include "../common/shape.hpp"
+#include "../common/square.hpp"
+#include "../common/triangle.hpp"
 
 #include "composite-shape.hpp"
 
@@ -30,42 +30,64 @@ static_assert(std::is_nothrow_move_assignable< sharov::CompositeShape >::value,
 
 namespace {
   const double TOLERANCE = 1e-9;
-  int gCheckCount = 0;
-  int gFailureCount = 0;
-  int gDestroyedCount = 0;
+  constexpr double TEST_ZERO_POINT_FIVE = 0.5;
+  constexpr double TEST_ONE_POINT_FIVE = 1.5;
+  constexpr double TEST_TWO_POINT_ZERO = 2.0;
+  constexpr double TEST_THREE_POINT_ZERO = 3.0;
+  constexpr double TEST_FOUR_POINT_ZERO = 4.0;
+  constexpr int TEST_FIVE = 5;
+  constexpr double TEST_FIVE_POINT_ZERO = 5.0;
+  constexpr int TEST_SIX = 6;
+  constexpr double TEST_SIX_POINT_ZERO = 6.0;
+  constexpr double TEST_SEVEN_POINT_ZERO = 7.0;
+  constexpr int TEST_EIGHT = 8;
+  constexpr double TEST_EIGHT_POINT_ZERO = 8.0;
+  constexpr double TEST_NINE_POINT_ZERO = 9.0;
+  constexpr double TEST_TEN_POINT_ZERO = 10.0;
+  constexpr double TEST_TWELVE_POINT_ZERO = 12.0;
+  constexpr double TEST_FIFTEEN_POINT_ZERO = 15.0;
+  constexpr double TEST_EIGHTEEN_POINT_ZERO = 18.0;
+  constexpr double TEST_TWENTY_POINT_ZERO = 20.0;
+  constexpr double TEST_TWENTY_FOUR_POINT_ZERO = 24.0;
+  constexpr double TEST_THIRTY_POINT_ZERO = 30.0;
+  constexpr double TEST_FORTY_POINT_ZERO = 40.0;
+  constexpr double TEST_FIFTY_POINT_ZERO = 50.0;
+  int g_check_count = 0;
+  int g_failure_count = 0;
+  int g_destroyed_count = 0;
 
   void checkTrue(bool condition, const char *const message)
   {
-    ++gCheckCount;
+    ++g_check_count;
     if (!condition) {
-      ++gFailureCount;
+      ++g_failure_count;
       std::cerr << "FAILED: " << message << "\n";
     }
   }
 
   void checkClose(double actual, double expected, const char *const message)
   {
-    ++gCheckCount;
+    ++g_check_count;
     if (std::fabs(actual - expected) > TOLERANCE) {
-      ++gFailureCount;
+      ++g_failure_count;
       std::cerr << "FAILED: " << message << ": expected " << expected << ", got " << actual << "\n";
     }
   }
 
   void checkSize(std::size_t actual, std::size_t expected, const char *const message)
   {
-    ++gCheckCount;
+    ++g_check_count;
     if (actual != expected) {
-      ++gFailureCount;
+      ++g_failure_count;
       std::cerr << "FAILED: " << message << ": expected " << expected << ", got " << actual << "\n";
     }
   }
 
   void checkPoint(const sharov::point_t &actual, const sharov::point_t &expected, const char *const message)
   {
-    ++gCheckCount;
+    ++g_check_count;
     if (std::fabs(actual.x - expected.x) > TOLERANCE || std::fabs(actual.y - expected.y) > TOLERANCE) {
-      ++gFailureCount;
+      ++g_failure_count;
       std::cerr << "FAILED: " << message << ": expected (" << expected.x << ", " << expected.y << "), got (" << actual.x
                 << ", " << actual.y << ")\n";
     }
@@ -73,13 +95,13 @@ namespace {
 
   void checkFrameRect(const sharov::rectangle_t &actual, const sharov::rectangle_t &expected, const char *const message)
   {
-    ++gCheckCount;
+    ++g_check_count;
     const bool matches = std::fabs(actual.width - expected.width) <= TOLERANCE
         && std::fabs(actual.height - expected.height) <= TOLERANCE
         && std::fabs(actual.pos.x - expected.pos.x) <= TOLERANCE
         && std::fabs(actual.pos.y - expected.pos.y) <= TOLERANCE;
     if (!matches) {
-      ++gFailureCount;
+      ++g_failure_count;
       std::cerr << "FAILED: " << message << ": expected {width = " << expected.width << ", height = " << expected.height
                 << ", pos = (" << expected.pos.x << ", " << expected.pos.y << ")}, got {width = " << actual.width
                 << ", height = " << actual.height << ", pos = (" << actual.pos.x << ", " << actual.pos.y << ")}\n";
@@ -89,17 +111,17 @@ namespace {
   template< typename Exception, typename Function >
   void checkThrows(Function function, const char *message)
   {
-    ++gCheckCount;
+    ++g_check_count;
     try {
       function();
     } catch (const Exception &) {
       return;
     } catch (...) {
-      ++gFailureCount;
+      ++g_failure_count;
       std::cerr << "FAILED: " << message << ": unexpected exception type\n";
       return;
     }
-    ++gFailureCount;
+    ++g_failure_count;
     std::cerr << "FAILED: " << message << ": an exception was not thrown\n";
   }
 
@@ -112,7 +134,7 @@ namespace {
 
     ~ProbeShape() override
     {
-      ++gDestroyedCount;
+      ++g_destroyed_count;
     }
 
     double getArea() const override
@@ -152,17 +174,17 @@ namespace {
   sharov::CompositeShape makeRectangleAndCircle()
   {
     sharov::CompositeShape composite;
-    composite.append(new sharov::Rectangle(4.0, 2.0, sharov::point_t{-1.0, 0.0}));
-    composite.append(new sharov::Circle(1.0, sharov::point_t{2.0, 3.0}));
+    composite.append(new sharov::Rectangle(TEST_FOUR_POINT_ZERO, TEST_TWO_POINT_ZERO, sharov::point_t{-1.0, 0.0}));
+    composite.append(new sharov::Circle(1.0, sharov::point_t{TEST_TWO_POINT_ZERO, TEST_THREE_POINT_ZERO}));
     return composite;
   }
 
   sharov::CompositeShape makeThreeShapes()
   {
     sharov::CompositeShape composite;
-    composite.append(new sharov::Rectangle(4.0, 2.0, sharov::point_t{-1.0, 0.0}));
-    composite.append(new sharov::Circle(1.0, sharov::point_t{2.0, 3.0}));
-    composite.append(new sharov::Square(2.0, sharov::point_t{0.0, -3.0}));
+    composite.append(new sharov::Rectangle(TEST_FOUR_POINT_ZERO, TEST_TWO_POINT_ZERO, sharov::point_t{-1.0, 0.0}));
+    composite.append(new sharov::Circle(1.0, sharov::point_t{TEST_TWO_POINT_ZERO, TEST_THREE_POINT_ZERO}));
+    composite.append(new sharov::Square(TEST_TWO_POINT_ZERO, sharov::point_t{0.0, -TEST_THREE_POINT_ZERO}));
     return composite;
   }
 
@@ -190,40 +212,40 @@ namespace {
   void testAppendAndPreappend()
   {
     sharov::CompositeShape composite;
-    composite.append(new ProbeShape(10.0, 1));
-    composite.append(new ProbeShape(20.0, 2));
-    composite.preappend(new ProbeShape(30.0, 3));
+    composite.append(new ProbeShape(TEST_TEN_POINT_ZERO, 1));
+    composite.append(new ProbeShape(TEST_TWENTY_POINT_ZERO, 2));
+    composite.preappend(new ProbeShape(TEST_THIRTY_POINT_ZERO, 3));
 
     checkSize(composite.size(), 3, "three shapes are stored");
-    checkClose(composite.at(0).getArea(), 30.0, "preappend() inserts at the beginning");
-    checkClose(composite.at(1).getArea(), 10.0, "the first append() keeps its position");
-    checkClose(composite.at(2).getArea(), 20.0, "the second append() keeps its position");
-    checkClose(composite.first().getArea(), 30.0, "first() returns the first shape");
-    checkClose(composite.last().getArea(), 20.0, "last() returns the last shape");
+    checkClose(composite.at(0).getArea(), TEST_THIRTY_POINT_ZERO, "preappend() inserts at the beginning");
+    checkClose(composite.at(1).getArea(), TEST_TEN_POINT_ZERO, "the first append() keeps its position");
+    checkClose(composite.at(2).getArea(), TEST_TWENTY_POINT_ZERO, "the second append() keeps its position");
+    checkClose(composite.first().getArea(), TEST_THIRTY_POINT_ZERO, "first() returns the first shape");
+    checkClose(composite.last().getArea(), TEST_TWENTY_POINT_ZERO, "last() returns the last shape");
     checkTrue(!composite.empty(), "a filled composite is not empty");
   }
 
   void testAddAtPosition()
   {
     sharov::CompositeShape composite;
-    composite.append(new ProbeShape(10.0, 1));
-    composite.append(new ProbeShape(20.0, 2));
-    composite.append(new ProbeShape(30.0, 3));
+    composite.append(new ProbeShape(TEST_TEN_POINT_ZERO, 1));
+    composite.append(new ProbeShape(TEST_TWENTY_POINT_ZERO, 2));
+    composite.append(new ProbeShape(TEST_THIRTY_POINT_ZERO, 3));
 
-    composite.add(0, new ProbeShape(5.0, 4));
-    checkClose(composite.at(0).getArea(), 5.0, "add(0, shape) inserts at the beginning");
+    composite.add(0, new ProbeShape(TEST_FIVE_POINT_ZERO, 4));
+    checkClose(composite.at(0).getArea(), TEST_FIVE_POINT_ZERO, "add(0, shape) inserts at the beginning");
 
-    composite.add(composite.size(), new ProbeShape(40.0, 5));
-    checkClose(composite.last().getArea(), 40.0, "add(size(), shape) appends");
+    composite.add(composite.size(), new ProbeShape(TEST_FORTY_POINT_ZERO, TEST_FIVE));
+    checkClose(composite.last().getArea(), TEST_FORTY_POINT_ZERO, "add(size(), shape) appends");
 
-    composite.add(2, new ProbeShape(15.0, 6));
-    checkSize(composite.size(), 6, "all shapes are stored after add()");
-    checkClose(composite.at(0).getArea(), 5.0, "the order after add() is correct (0)");
-    checkClose(composite.at(1).getArea(), 10.0, "the order after add() is correct (1)");
-    checkClose(composite.at(2).getArea(), 15.0, "the order after add() is correct (2)");
-    checkClose(composite.at(3).getArea(), 20.0, "the order after add() is correct (3)");
-    checkClose(composite.at(4).getArea(), 30.0, "the order after add() is correct (4)");
-    checkClose(composite.at(5).getArea(), 40.0, "the order after add() is correct (5)");
+    composite.add(2, new ProbeShape(TEST_FIFTEEN_POINT_ZERO, TEST_SIX));
+    checkSize(composite.size(), TEST_SIX, "all shapes are stored after add()");
+    checkClose(composite.at(0).getArea(), TEST_FIVE_POINT_ZERO, "the order after add() is correct (0)");
+    checkClose(composite.at(1).getArea(), TEST_TEN_POINT_ZERO, "the order after add() is correct (1)");
+    checkClose(composite.at(2).getArea(), TEST_FIFTEEN_POINT_ZERO, "the order after add() is correct (2)");
+    checkClose(composite.at(3).getArea(), TEST_TWENTY_POINT_ZERO, "the order after add() is correct (3)");
+    checkClose(composite.at(4).getArea(), TEST_THIRTY_POINT_ZERO, "the order after add() is correct (4)");
+    checkClose(composite.at(TEST_FIVE).getArea(), TEST_FORTY_POINT_ZERO, "the order after add() is correct (5)");
 
     ProbeShape *const rejected = new ProbeShape(99.0, 7);
     checkThrows< std::out_of_range >(
@@ -233,19 +255,19 @@ namespace {
         },
         "add() rejects an index greater than size()");
     delete rejected;
-    checkSize(composite.size(), 6, "a rejected add() does not change the size");
+    checkSize(composite.size(), TEST_SIX, "a rejected add() does not change the size");
   }
 
   void testAtAndGet()
   {
     sharov::CompositeShape composite;
-    composite.append(new ProbeShape(10.0, 1));
-    composite.append(new ProbeShape(20.0, 2));
-    composite.append(new ProbeShape(30.0, 3));
+    composite.append(new ProbeShape(TEST_TEN_POINT_ZERO, 1));
+    composite.append(new ProbeShape(TEST_TWENTY_POINT_ZERO, 2));
+    composite.append(new ProbeShape(TEST_THIRTY_POINT_ZERO, 3));
 
     checkTrue(&composite.at(0) == &composite.get(0), "at() and get() return the same object (0)");
     checkTrue(&composite.at(2) == &composite.get(2), "at() and get() return the same object (2)");
-    checkClose(composite.get(1).getArea(), 20.0, "get() returns the shape under the index");
+    checkClose(composite.get(1).getArea(), TEST_TWENTY_POINT_ZERO, "get() returns the shape under the index");
 
     const ProbeShape *const storedProbe = dynamic_cast< const ProbeShape * >(&composite.get(2));
     checkTrue(storedProbe != nullptr, "get() returns the stored polymorphic object");
@@ -270,27 +292,27 @@ namespace {
         },
         "the const at() throws std::out_of_range for an invalid index");
     checkSize(composite.size(), 3, "a rejected at() does not change the composite");
-    checkClose(composite.at(0).getArea(), 10.0, "a rejected at() does not reorder the shapes");
-    checkClose(composite.at(1).getArea(), 20.0, "a rejected at() keeps the shapes intact");
-    checkClose(composite.at(2).getArea(), 30.0, "a rejected at() keeps the tail intact");
+    checkClose(composite.at(0).getArea(), TEST_TEN_POINT_ZERO, "a rejected at() does not reorder the shapes");
+    checkClose(composite.at(1).getArea(), TEST_TWENTY_POINT_ZERO, "a rejected at() keeps the shapes intact");
+    checkClose(composite.at(2).getArea(), TEST_THIRTY_POINT_ZERO, "a rejected at() keeps the tail intact");
   }
 
   void testRemove()
   {
     sharov::CompositeShape composite;
-    composite.append(new ProbeShape(10.0, 1));
-    composite.append(new ProbeShape(20.0, 2));
-    composite.append(new ProbeShape(30.0, 3));
+    composite.append(new ProbeShape(TEST_TEN_POINT_ZERO, 1));
+    composite.append(new ProbeShape(TEST_TWENTY_POINT_ZERO, 2));
+    composite.append(new ProbeShape(TEST_THIRTY_POINT_ZERO, 3));
 
-    gDestroyedCount = 0;
+    g_destroyed_count = 0;
     composite.remove(1);
     checkSize(composite.size(), 2, "remove() reduces the size");
-    checkClose(composite.at(0).getArea(), 10.0, "remove() keeps the preceding shapes");
-    checkClose(composite.at(1).getArea(), 30.0, "remove() shifts the following shapes");
-    checkTrue(gDestroyedCount == 1, "remove() releases the removed shape");
+    checkClose(composite.at(0).getArea(), TEST_TEN_POINT_ZERO, "remove() keeps the preceding shapes");
+    checkClose(composite.at(1).getArea(), TEST_THIRTY_POINT_ZERO, "remove() shifts the following shapes");
+    checkTrue(g_destroyed_count == 1, "remove() releases the removed shape");
 
     composite.remove(composite.size() - 1);
-    checkClose(composite.last().getArea(), 10.0, "remove(size() - 1) removes the last shape");
+    checkClose(composite.last().getArea(), TEST_TEN_POINT_ZERO, "remove(size() - 1) removes the last shape");
     checkThrows< std::out_of_range >(
         [&composite]
         {
@@ -303,20 +325,20 @@ namespace {
   void testDropFirstAndDropLast()
   {
     sharov::CompositeShape composite;
-    composite.append(new ProbeShape(10.0, 1));
-    composite.append(new ProbeShape(20.0, 2));
-    composite.append(new ProbeShape(30.0, 3));
+    composite.append(new ProbeShape(TEST_TEN_POINT_ZERO, 1));
+    composite.append(new ProbeShape(TEST_TWENTY_POINT_ZERO, 2));
+    composite.append(new ProbeShape(TEST_THIRTY_POINT_ZERO, 3));
 
-    gDestroyedCount = 0;
+    g_destroyed_count = 0;
     composite.dropFirst();
     checkSize(composite.size(), 2, "dropFirst() reduces the size");
-    checkClose(composite.first().getArea(), 20.0, "dropFirst() removes the first shape");
-    checkTrue(gDestroyedCount == 1, "dropFirst() releases the dropped shape");
+    checkClose(composite.first().getArea(), TEST_TWENTY_POINT_ZERO, "dropFirst() removes the first shape");
+    checkTrue(g_destroyed_count == 1, "dropFirst() releases the dropped shape");
 
     composite.dropLast();
     checkSize(composite.size(), 1, "dropLast() reduces the size");
-    checkClose(composite.last().getArea(), 20.0, "dropLast() removes the last shape");
-    checkTrue(gDestroyedCount == 2, "dropLast() releases the dropped shape");
+    checkClose(composite.last().getArea(), TEST_TWENTY_POINT_ZERO, "dropLast() removes the last shape");
+    checkTrue(g_destroyed_count == 2, "dropLast() releases the dropped shape");
 
     composite.dropLast();
     checkTrue(composite.empty(), "dropLast() on a single shape empties the composite");
@@ -337,44 +359,49 @@ namespace {
   void testClear()
   {
     sharov::CompositeShape composite;
-    composite.append(new ProbeShape(10.0, 1));
-    composite.append(new ProbeShape(20.0, 2));
-    composite.append(new ProbeShape(30.0, 3));
+    composite.append(new ProbeShape(TEST_TEN_POINT_ZERO, 1));
+    composite.append(new ProbeShape(TEST_TWENTY_POINT_ZERO, 2));
+    composite.append(new ProbeShape(TEST_THIRTY_POINT_ZERO, 3));
 
-    gDestroyedCount = 0;
+    g_destroyed_count = 0;
     composite.clear();
     checkSize(composite.size(), 0, "clear() removes every shape");
     checkTrue(composite.empty(), "clear() makes the composite empty");
     checkSize(composite.capacity(), 0, "clear() releases the storage");
     checkClose(composite.getArea(), 0.0, "clear() resets the area");
-    checkTrue(gDestroyedCount == 3, "clear() releases every owned shape");
+    checkTrue(g_destroyed_count == 3, "clear() releases every owned shape");
 
-    composite.append(new ProbeShape(7.0, 4));
-    checkClose(composite.first().getArea(), 7.0, "the composite is reusable after clear()");
+    composite.append(new ProbeShape(TEST_SEVEN_POINT_ZERO, 4));
+    checkClose(composite.first().getArea(), TEST_SEVEN_POINT_ZERO, "the composite is reusable after clear()");
   }
 
   void testCopyConstructor()
   {
     sharov::CompositeShape original = makeRectangleAndCircle();
-    gDestroyedCount = 0;
+    g_destroyed_count = 0;
     sharov::CompositeShape copy(original);
 
     checkSize(copy.size(), 2, "the copy has the same number of shapes");
-    checkClose(copy.getArea(), 8.0 + sharov::PI, "the copy has the same area");
-    checkFrameRect(copy.getFrameRect(), sharov::rectangle_t{6.0, 5.0, sharov::point_t{0.0, 1.5}},
+    checkClose(copy.getArea(), TEST_EIGHT_POINT_ZERO + sharov::PI, "the copy has the same area");
+    checkFrameRect(copy.getFrameRect(),
+        sharov::rectangle_t{TEST_SIX_POINT_ZERO, TEST_FIVE_POINT_ZERO, sharov::point_t{0.0, TEST_ONE_POINT_FIVE}},
         "the copy has the same frame rect");
     checkTrue(&copy.at(0) != &original.at(0), "the copy owns different shape objects");
     checkTrue(&copy.at(1) != &original.at(1), "the copy owns different shape objects (second)");
-    checkTrue(gDestroyedCount == 0, "the copy constructor does not release the source shapes");
+    checkTrue(g_destroyed_count == 0, "the copy constructor does not release the source shapes");
 
-    copy.move(100.0, 50.0);
-    checkFrameRect(original.getFrameRect(), sharov::rectangle_t{6.0, 5.0, sharov::point_t{0.0, 1.5}},
+    copy.move(100.0, TEST_FIFTY_POINT_ZERO);
+    checkFrameRect(original.getFrameRect(),
+        sharov::rectangle_t{TEST_SIX_POINT_ZERO, TEST_FIVE_POINT_ZERO, sharov::point_t{0.0, TEST_ONE_POINT_FIVE}},
         "moving the copy leaves the original untouched");
-    checkClose(original.getArea(), 8.0 + sharov::PI, "moving the copy leaves the original area intact");
+    checkClose(
+        original.getArea(), TEST_EIGHT_POINT_ZERO + sharov::PI, "moving the copy leaves the original area intact");
 
-    copy.scale(2.0);
-    checkClose(copy.getArea(), 4.0 * (8.0 + sharov::PI), "the copy is scaled independently");
-    checkClose(original.getArea(), 8.0 + sharov::PI, "scaling the copy leaves the original area intact");
+    copy.scale(TEST_TWO_POINT_ZERO);
+    checkClose(copy.getArea(), TEST_FOUR_POINT_ZERO * (TEST_EIGHT_POINT_ZERO + sharov::PI),
+        "the copy is scaled independently");
+    checkClose(
+        original.getArea(), TEST_EIGHT_POINT_ZERO + sharov::PI, "scaling the copy leaves the original area intact");
   }
 
   void testCopyAssignment()
@@ -382,23 +409,24 @@ namespace {
     sharov::CompositeShape source = makeRectangleAndCircle();
     sharov::CompositeShape target;
     target.append(new ProbeShape(1.0, 1));
-    target.append(new ProbeShape(2.0, 2));
+    target.append(new ProbeShape(TEST_TWO_POINT_ZERO, 2));
 
-    gDestroyedCount = 0;
+    g_destroyed_count = 0;
     target = source;
-    checkTrue(gDestroyedCount == 2, "copy assignment releases the previously owned shapes");
+    checkTrue(g_destroyed_count == 2, "copy assignment releases the previously owned shapes");
     checkSize(target.size(), 2, "copy assignment copies the number of shapes");
-    checkClose(target.getArea(), 8.0 + sharov::PI, "copy assignment copies the area");
+    checkClose(target.getArea(), TEST_EIGHT_POINT_ZERO + sharov::PI, "copy assignment copies the area");
     checkTrue(&target.at(0) != &source.at(0), "copy assignment performs a deep copy");
 
-    target.move(-5.0, -5.0);
-    checkFrameRect(source.getFrameRect(), sharov::rectangle_t{6.0, 5.0, sharov::point_t{0.0, 1.5}},
+    target.move(-TEST_FIVE_POINT_ZERO, -TEST_FIVE_POINT_ZERO);
+    checkFrameRect(source.getFrameRect(),
+        sharov::rectangle_t{TEST_SIX_POINT_ZERO, TEST_FIVE_POINT_ZERO, sharov::point_t{0.0, TEST_ONE_POINT_FIVE}},
         "moving the assigned copy leaves the source untouched");
 
-    sharov::CompositeShape const &sameComposite = target;
-    target = sameComposite;
+    sharov::CompositeShape const &same_composite = target;
+    target = same_composite;
     checkSize(target.size(), 2, "self assignment keeps the number of shapes");
-    checkClose(target.getArea(), 8.0 + sharov::PI, "self assignment keeps the area");
+    checkClose(target.getArea(), TEST_EIGHT_POINT_ZERO + sharov::PI, "self assignment keeps the area");
   }
 
   void testMoveConstructor()
@@ -406,16 +434,16 @@ namespace {
     sharov::CompositeShape source = makeRectangleAndCircle();
     const sharov::Shape *const firstAddress = &source.at(0);
     const sharov::Shape *const secondAddress = &source.at(1);
-    gDestroyedCount = 0;
+    g_destroyed_count = 0;
 
     sharov::CompositeShape moved(std::move(source));
     checkSize(moved.size(), 2, "the move constructor transfers the shapes");
-    checkClose(moved.getArea(), 8.0 + sharov::PI, "the move constructor transfers the area");
+    checkClose(moved.getArea(), TEST_EIGHT_POINT_ZERO + sharov::PI, "the move constructor transfers the area");
     checkTrue(&moved.at(0) == firstAddress, "the move constructor reuses the allocated shapes (0)");
     checkTrue(&moved.at(1) == secondAddress, "the move constructor reuses the allocated shapes (1)");
     checkTrue(source.empty(), "the moved-from composite is empty");
     checkSize(source.size(), 0, "the moved-from composite has no shapes");
-    checkTrue(gDestroyedCount == 0, "the move constructor neither clones nor releases the shapes");
+    checkTrue(g_destroyed_count == 0, "the move constructor neither clones nor releases the shapes");
     checkThrows< std::logic_error >(
         [&source]
         {
@@ -430,15 +458,15 @@ namespace {
     const sharov::Shape *const firstAddress = &source.at(0);
     sharov::CompositeShape target;
     target.append(new ProbeShape(1.0, 1));
-    target.append(new ProbeShape(2.0, 2));
-    target.append(new ProbeShape(3.0, 3));
+    target.append(new ProbeShape(TEST_TWO_POINT_ZERO, 2));
+    target.append(new ProbeShape(TEST_THREE_POINT_ZERO, 3));
 
-    gDestroyedCount = 0;
+    g_destroyed_count = 0;
     target = std::move(source);
-    checkTrue(gDestroyedCount == 3, "move assignment releases the previously owned shapes");
+    checkTrue(g_destroyed_count == 3, "move assignment releases the previously owned shapes");
     checkSize(target.size(), 2, "move assignment transfers the shapes");
     checkTrue(&target.at(0) == firstAddress, "move assignment reuses the allocated shapes");
-    checkClose(target.getArea(), 8.0 + sharov::PI, "move assignment transfers the area");
+    checkClose(target.getArea(), TEST_EIGHT_POINT_ZERO + sharov::PI, "move assignment transfers the area");
     checkTrue(source.empty(), "the moved-from composite is empty after move assignment");
 
     sharov::CompositeShape empty;
@@ -491,35 +519,39 @@ namespace {
   void testArea()
   {
     sharov::CompositeShape composite = makeThreeShapes();
-    checkClose(composite.getArea(), 12.0 + sharov::PI, "the area is the sum of the shape areas");
+    checkClose(composite.getArea(), TEST_TWELVE_POINT_ZERO + sharov::PI, "the area is the sum of the shape areas");
 
     composite.remove(1);
-    checkClose(composite.getArea(), 12.0, "the area follows the removal");
+    checkClose(composite.getArea(), TEST_TWELVE_POINT_ZERO, "the area follows the removal");
 
     composite.dropFirst();
-    checkClose(composite.getArea(), 4.0, "the area follows dropFirst()");
+    checkClose(composite.getArea(), TEST_FOUR_POINT_ZERO, "the area follows dropFirst()");
 
     const sharov::Shape &polymorphic = composite;
-    checkClose(polymorphic.getArea(), 4.0, "the area is available through the Shape interface");
+    checkClose(polymorphic.getArea(), TEST_FOUR_POINT_ZERO, "the area is available through the Shape interface");
   }
 
   void testFrameRect()
   {
     sharov::CompositeShape composite = makeRectangleAndCircle();
-    checkFrameRect(composite.getFrameRect(), sharov::rectangle_t{6.0, 5.0, sharov::point_t{0.0, 1.5}},
+    checkFrameRect(composite.getFrameRect(),
+        sharov::rectangle_t{TEST_SIX_POINT_ZERO, TEST_FIVE_POINT_ZERO, sharov::point_t{0.0, TEST_ONE_POINT_FIVE}},
         "the frame rect encloses both shapes");
 
-    composite.append(new sharov::Square(2.0, sharov::point_t{0.0, -3.0}));
-    checkFrameRect(composite.getFrameRect(), sharov::rectangle_t{6.0, 8.0, sharov::point_t{0.0, 0.0}},
+    composite.append(new sharov::Square(TEST_TWO_POINT_ZERO, sharov::point_t{0.0, -TEST_THREE_POINT_ZERO}));
+    checkFrameRect(composite.getFrameRect(),
+        sharov::rectangle_t{TEST_SIX_POINT_ZERO, TEST_EIGHT_POINT_ZERO, sharov::point_t{0.0, 0.0}},
         "the frame rect follows the added shape");
 
     sharov::CompositeShape single;
-    single.append(new sharov::Rectangle(4.0, 2.0, sharov::point_t{-1.0, 0.0}));
-    checkFrameRect(single.getFrameRect(), sharov::rectangle_t{4.0, 2.0, sharov::point_t{-1.0, 0.0}},
+    single.append(new sharov::Rectangle(TEST_FOUR_POINT_ZERO, TEST_TWO_POINT_ZERO, sharov::point_t{-1.0, 0.0}));
+    checkFrameRect(single.getFrameRect(),
+        sharov::rectangle_t{TEST_FOUR_POINT_ZERO, TEST_TWO_POINT_ZERO, sharov::point_t{-1.0, 0.0}},
         "the frame rect of a single shape equals the shape frame rect");
 
     const sharov::Shape &polymorphic = composite;
-    checkFrameRect(polymorphic.getFrameRect(), sharov::rectangle_t{6.0, 8.0, sharov::point_t{0.0, 0.0}},
+    checkFrameRect(polymorphic.getFrameRect(),
+        sharov::rectangle_t{TEST_SIX_POINT_ZERO, TEST_EIGHT_POINT_ZERO, sharov::point_t{0.0, 0.0}},
         "the frame rect is available through the Shape interface");
   }
 
@@ -531,33 +563,40 @@ namespace {
       before[i] = composite.at(i).getFrameRect();
     }
 
-    composite.move(10.0, -5.0);
-    checkFrameRect(composite.getFrameRect(), sharov::rectangle_t{6.0, 8.0, sharov::point_t{10.0, -5.0}},
+    composite.move(TEST_TEN_POINT_ZERO, -TEST_FIVE_POINT_ZERO);
+    checkFrameRect(composite.getFrameRect(),
+        sharov::rectangle_t{
+            TEST_SIX_POINT_ZERO, TEST_EIGHT_POINT_ZERO, sharov::point_t{TEST_TEN_POINT_ZERO, -TEST_FIVE_POINT_ZERO}},
         "move(dx, dy) shifts the whole composite");
     for (std::size_t i = 0; i < 3; ++i) {
       const sharov::rectangle_t actual = composite.at(i).getFrameRect();
-      checkPoint(actual.pos, sharov::point_t{before[i].pos.x + 10.0, before[i].pos.y - 5.0},
+      checkPoint(actual.pos,
+          sharov::point_t{before[i].pos.x + TEST_TEN_POINT_ZERO, before[i].pos.y - TEST_FIVE_POINT_ZERO},
           "move(dx, dy) shifts every shape");
       checkClose(actual.width, before[i].width, "move(dx, dy) keeps the shape width");
       checkClose(actual.height, before[i].height, "move(dx, dy) keeps the shape height");
     }
-    checkClose(composite.getArea(), 12.0 + sharov::PI, "move(dx, dy) keeps the area");
+    checkClose(composite.getArea(), TEST_TWELVE_POINT_ZERO + sharov::PI, "move(dx, dy) keeps the area");
 
     for (std::size_t i = 0; i < 3; ++i) {
       before[i] = composite.at(i).getFrameRect();
     }
-    composite.move(sharov::point_t{-2.0, 7.0});
-    checkFrameRect(composite.getFrameRect(), sharov::rectangle_t{6.0, 8.0, sharov::point_t{-2.0, 7.0}},
+    composite.move(sharov::point_t{-TEST_TWO_POINT_ZERO, TEST_SEVEN_POINT_ZERO});
+    checkFrameRect(composite.getFrameRect(),
+        sharov::rectangle_t{
+            TEST_SIX_POINT_ZERO, TEST_EIGHT_POINT_ZERO, sharov::point_t{-TEST_TWO_POINT_ZERO, TEST_SEVEN_POINT_ZERO}},
         "move(point) puts the composite centre into the requested point");
     for (std::size_t i = 0; i < 3; ++i) {
       const sharov::rectangle_t actual = composite.at(i).getFrameRect();
-      checkPoint(actual.pos, sharov::point_t{before[i].pos.x - 12.0, before[i].pos.y + 12.0},
+      checkPoint(actual.pos,
+          sharov::point_t{before[i].pos.x - TEST_TWELVE_POINT_ZERO, before[i].pos.y + TEST_TWELVE_POINT_ZERO},
           "move(point) shifts every shape by the same offset");
     }
 
     sharov::Shape &polymorphic = composite;
     polymorphic.move(1.0, 1.0);
-    checkFrameRect(composite.getFrameRect(), sharov::rectangle_t{6.0, 8.0, sharov::point_t{-1.0, 8.0}},
+    checkFrameRect(composite.getFrameRect(),
+        sharov::rectangle_t{TEST_SIX_POINT_ZERO, TEST_EIGHT_POINT_ZERO, sharov::point_t{-1.0, TEST_EIGHT_POINT_ZERO}},
         "move(dx, dy) works through the Shape interface");
   }
 
@@ -567,19 +606,22 @@ namespace {
     const double area = 8.0 + sharov::PI;
     const sharov::rectangle_t frame = composite.getFrameRect();
 
-    composite.scale(2.0);
-    checkClose(composite.getArea(), 4.0 * area, "scale(k) multiplies the area by k * k");
-    checkFrameRect(composite.getFrameRect(), sharov::rectangle_t{12.0, 10.0, sharov::point_t{0.0, 1.5}},
+    composite.scale(TEST_TWO_POINT_ZERO);
+    checkClose(composite.getArea(), TEST_FOUR_POINT_ZERO * area, "scale(k) multiplies the area by k * k");
+    checkFrameRect(composite.getFrameRect(),
+        sharov::rectangle_t{TEST_TWELVE_POINT_ZERO, TEST_TEN_POINT_ZERO, sharov::point_t{0.0, TEST_ONE_POINT_FIVE}},
         "scale(k) multiplies the frame rect dimensions by k");
 
-    composite.scale(0.5);
+    composite.scale(TEST_ZERO_POINT_FIVE);
     checkClose(composite.getArea(), area, "scale(1 / k) restores the area");
     checkFrameRect(composite.getFrameRect(), frame, "scale(1 / k) restores the frame rect");
 
     sharov::Shape &polymorphic = composite;
-    polymorphic.scale(3.0);
-    checkClose(composite.getArea(), 9.0 * area, "scale(k) works through the Shape interface");
-    checkFrameRect(composite.getFrameRect(), sharov::rectangle_t{18.0, 15.0, sharov::point_t{0.0, 1.5}},
+    polymorphic.scale(TEST_THREE_POINT_ZERO);
+    checkClose(composite.getArea(), TEST_NINE_POINT_ZERO * area, "scale(k) works through the Shape interface");
+    checkFrameRect(composite.getFrameRect(),
+        sharov::rectangle_t{
+            TEST_EIGHTEEN_POINT_ZERO, TEST_FIFTEEN_POINT_ZERO, sharov::point_t{0.0, TEST_ONE_POINT_FIVE}},
         "scaling through the Shape interface keeps the centre");
   }
 
@@ -604,7 +646,8 @@ namespace {
       checkClose(actual.width, before[i].width * coefficient, "every shape width is scaled by k");
       checkClose(actual.height, before[i].height * coefficient, "every shape height is scaled by k");
     }
-    checkFrameRect(composite.getFrameRect(), sharov::rectangle_t{18.0, 24.0, sharov::point_t{0.0, 0.0}},
+    checkFrameRect(composite.getFrameRect(),
+        sharov::rectangle_t{TEST_EIGHTEEN_POINT_ZERO, TEST_TWENTY_FOUR_POINT_ZERO, sharov::point_t{0.0, 0.0}},
         "the composite frame rect is scaled about its own centre");
   }
 
@@ -623,7 +666,7 @@ namespace {
     checkThrows< std::invalid_argument >(
         [&composite]
         {
-          composite.scale(-2.0);
+          composite.scale(-TEST_TWO_POINT_ZERO);
         },
         "scale(negative) throws std::invalid_argument");
     checkThrows< std::invalid_argument >(
@@ -647,10 +690,10 @@ namespace {
           composite.scale(0.0);
         },
         "scale() validates the coefficient even for an empty composite");
-    composite.scale(4.0);
+    composite.scale(TEST_FOUR_POINT_ZERO);
     checkTrue(composite.empty(), "scaling an empty composite is a no-op");
-    composite.move(1.0, 2.0);
-    composite.move(sharov::point_t{5.0, 6.0});
+    composite.move(1.0, TEST_TWO_POINT_ZERO);
+    composite.move(sharov::point_t{TEST_FIVE_POINT_ZERO, TEST_SIX_POINT_ZERO});
     checkTrue(composite.empty(), "moving an empty composite is a no-op");
     checkClose(composite.getArea(), 0.0, "the area of an empty composite stays zero");
   }
@@ -663,15 +706,15 @@ namespace {
     checkTrue(clone != nullptr, "clone() returns a new object");
     checkTrue(dynamic_cast< sharov::CompositeShape * >(clone) != nullptr, "clone() of a composite returns a composite");
     checkTrue(dynamic_cast< sharov::Rectangle * >(clone) == nullptr, "clone() does not return a part of the composite");
-    checkClose(clone->getArea(), 8.0 + sharov::PI, "the clone has the same area");
+    checkClose(clone->getArea(), TEST_EIGHT_POINT_ZERO + sharov::PI, "the clone has the same area");
     checkFrameRect(clone->getFrameRect(), composite.getFrameRect(), "the clone has the same frame rect");
 
     sharov::CompositeShape *const compositeClone = dynamic_cast< sharov::CompositeShape * >(clone);
     checkSize(compositeClone->size(), 2, "the clone owns the same number of shapes");
     checkTrue(&compositeClone->at(0) != &composite.at(0), "the clone owns its own shapes");
 
-    clone->scale(2.0);
-    checkClose(composite.getArea(), 8.0 + sharov::PI, "scaling the clone leaves the original intact");
+    clone->scale(TEST_TWO_POINT_ZERO);
+    checkClose(composite.getArea(), TEST_EIGHT_POINT_ZERO + sharov::PI, "scaling the clone leaves the original intact");
     delete clone;
   }
 
@@ -690,7 +733,7 @@ namespace {
       checkTrue(copy != shapes[i], "clone() returns a distinct object");
       checkClose(copy->getArea(), shapes[i]->getArea(), "clone() keeps the area");
       checkFrameRect(copy->getFrameRect(), frame, "clone() keeps the frame rect");
-      copy->move(50.0, 50.0);
+      copy->move(TEST_FIFTY_POINT_ZERO, TEST_FIFTY_POINT_ZERO);
       checkFrameRect(shapes[i]->getFrameRect(), frame, "moving the clone leaves the original intact");
       delete copy;
       delete shapes[i];
@@ -699,42 +742,42 @@ namespace {
 
   void testDestructorReleasesOwnedShapes()
   {
-    gDestroyedCount = 0;
+    g_destroyed_count = 0;
     {
       sharov::CompositeShape composite;
       composite.append(new ProbeShape(1.0, 1));
-      composite.append(new ProbeShape(2.0, 2));
-      checkTrue(gDestroyedCount == 0, "the owned shapes stay alive while the composite is alive");
+      composite.append(new ProbeShape(TEST_TWO_POINT_ZERO, 2));
+      checkTrue(g_destroyed_count == 0, "the owned shapes stay alive while the composite is alive");
     }
-    checkTrue(gDestroyedCount == 2, "the composite destructor releases every owned shape");
+    checkTrue(g_destroyed_count == 2, "the composite destructor releases every owned shape");
 
-    gDestroyedCount = 0;
+    g_destroyed_count = 0;
     sharov::CompositeShape *const heapComposite = new sharov::CompositeShape();
     heapComposite->append(new ProbeShape(1.0, 1));
     delete heapComposite;
-    checkTrue(gDestroyedCount == 1, "deleting a composite releases its shapes");
+    checkTrue(g_destroyed_count == 1, "deleting a composite releases its shapes");
   }
 
   void testReserveShrinkAndCapacity()
   {
     sharov::CompositeShape composite;
     checkSize(composite.capacity(), 0, "a new composite has no storage");
-    composite.reserve(8);
-    checkTrue(composite.capacity() >= 8, "reserve() grows the capacity");
+    composite.reserve(TEST_EIGHT);
+    checkTrue(composite.capacity() >= TEST_EIGHT, "reserve() grows the capacity");
     checkSize(composite.size(), 0, "reserve() does not change the size");
 
     composite.append(new ProbeShape(1.0, 1));
-    checkTrue(composite.capacity() >= 8, "appending into the reserved storage does not reallocate");
+    checkTrue(composite.capacity() >= TEST_EIGHT, "appending into the reserved storage does not reallocate");
     composite.reserve(2);
-    checkTrue(composite.capacity() >= 8, "reserve() never shrinks the capacity");
+    checkTrue(composite.capacity() >= TEST_EIGHT, "reserve() never shrinks the capacity");
 
     composite.shrink();
     checkSize(composite.capacity(), 1, "shrink() reduces the capacity to the size");
     checkClose(composite.at(0).getArea(), 1.0, "shrink() keeps the shapes");
 
-    composite.append(new ProbeShape(2.0, 2));
+    composite.append(new ProbeShape(TEST_TWO_POINT_ZERO, 2));
     checkTrue(composite.capacity() >= composite.size(), "the capacity keeps up with the size");
-    checkClose(composite.at(1).getArea(), 2.0, "appending after shrink() keeps the order");
+    checkClose(composite.at(1).getArea(), TEST_TWO_POINT_ZERO, "appending after shrink() keeps the order");
 
     composite.clear();
     checkSize(composite.capacity(), 0, "clear() releases the storage");
@@ -802,36 +845,42 @@ namespace {
 
     checkSize(constant.size(), 2, "size() is available on a const composite");
     checkTrue(!constant.empty(), "empty() is available on a const composite");
-    checkClose(constant.first().getArea(), 8.0, "the const first() returns the first shape");
+    checkClose(constant.first().getArea(), TEST_EIGHT_POINT_ZERO, "the const first() returns the first shape");
     checkClose(constant.last().getArea(), sharov::PI, "the const last() returns the last shape");
     checkClose(constant.at(1).getArea(), sharov::PI, "the const at() returns the requested shape");
-    checkClose(constant.get(0).getArea(), 8.0, "the const get() returns the requested shape");
+    checkClose(constant.get(0).getArea(), TEST_EIGHT_POINT_ZERO, "the const get() returns the requested shape");
     checkTrue(&constant.at(0) == &composite.at(0), "the const at() refers to the stored shape");
     checkTrue(constant.capacity() >= constant.size(), "capacity() is available on a const composite");
-    checkFrameRect(constant.getFrameRect(), sharov::rectangle_t{6.0, 5.0, sharov::point_t{0.0, 1.5}},
+    checkFrameRect(constant.getFrameRect(),
+        sharov::rectangle_t{TEST_SIX_POINT_ZERO, TEST_FIVE_POINT_ZERO, sharov::point_t{0.0, TEST_ONE_POINT_FIVE}},
         "the const frame rect is correct");
   }
 
   void testCompositeInsideComposite()
   {
     sharov::CompositeShape inner;
-    inner.append(new sharov::Square(2.0, sharov::point_t{0.0, 0.0}));
-    inner.append(new sharov::Circle(1.0, sharov::point_t{4.0, 0.0}));
-    checkFrameRect(inner.getFrameRect(), sharov::rectangle_t{6.0, 2.0, sharov::point_t{2.0, 0.0}},
+    inner.append(new sharov::Square(TEST_TWO_POINT_ZERO, sharov::point_t{0.0, 0.0}));
+    inner.append(new sharov::Circle(1.0, sharov::point_t{TEST_FOUR_POINT_ZERO, 0.0}));
+    checkFrameRect(inner.getFrameRect(),
+        sharov::rectangle_t{TEST_SIX_POINT_ZERO, TEST_TWO_POINT_ZERO, sharov::point_t{TEST_TWO_POINT_ZERO, 0.0}},
         "the inner composite frame rect is correct");
 
     const double innerArea = inner.getArea();
     sharov::CompositeShape outer;
     outer.append(inner.clone());
-    outer.append(new sharov::Rectangle(2.0, 2.0, sharov::point_t{-4.0, 0.0}));
+    outer.append(
+        new sharov::Rectangle(TEST_TWO_POINT_ZERO, TEST_TWO_POINT_ZERO, sharov::point_t{-TEST_FOUR_POINT_ZERO, 0.0}));
     checkSize(outer.size(), 2, "a composite stores another composite as a shape");
-    checkClose(outer.getArea(), innerArea + 4.0, "the area includes the nested composite");
-    checkFrameRect(outer.getFrameRect(), sharov::rectangle_t{10.0, 2.0, sharov::point_t{0.0, 0.0}},
+    checkClose(outer.getArea(), innerArea + TEST_FOUR_POINT_ZERO, "the area includes the nested composite");
+    checkFrameRect(outer.getFrameRect(),
+        sharov::rectangle_t{TEST_TEN_POINT_ZERO, TEST_TWO_POINT_ZERO, sharov::point_t{0.0, 0.0}},
         "the outer frame rect encloses the nested composite");
 
-    outer.scale(2.0);
-    checkClose(outer.getArea(), 4.0 * (innerArea + 4.0), "scaling the outer composite scales the nested one");
-    checkFrameRect(outer.getFrameRect(), sharov::rectangle_t{20.0, 4.0, sharov::point_t{0.0, 0.0}},
+    outer.scale(TEST_TWO_POINT_ZERO);
+    checkClose(outer.getArea(), TEST_FOUR_POINT_ZERO * (innerArea + TEST_FOUR_POINT_ZERO),
+        "scaling the outer composite scales the nested one");
+    checkFrameRect(outer.getFrameRect(),
+        sharov::rectangle_t{TEST_TWENTY_POINT_ZERO, TEST_FOUR_POINT_ZERO, sharov::point_t{0.0, 0.0}},
         "the outer frame rect is scaled about its centre");
 
     sharov::Shape *const polymorphic = outer.clone();
@@ -871,6 +920,6 @@ int main()
   testConstOverloads();
   testCompositeInsideComposite();
 
-  std::cout << "checks: " << gCheckCount << ", failures: " << gFailureCount << "\n";
-  return gFailureCount == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+  std::cout << "checks: " << g_check_count << ", failures: " << g_failure_count << "\n";
+  return g_failure_count == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
