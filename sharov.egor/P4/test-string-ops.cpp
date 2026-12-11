@@ -14,7 +14,7 @@ namespace {
   int failures = 0;
   int checks = 0;
 
-  using StringOperation = int (*)(const char *source, char *destination, int destinationCapacity);
+  using StringOperation = int (*)(const char *source, char *destination, int destination_capacity);
 
   struct StringCase {
     const char *name;
@@ -276,10 +276,10 @@ namespace {
   void checkTwoLines()
   {
     std::istringstream input("first\nsecond\n");
-    int firstLength = -1;
-    char const *const first = sharov::readString(input, &firstLength);
-    int secondLength = -1;
-    char const *const second = sharov::readString(input, &secondLength);
+    int first_length = -1;
+    char const *const first = sharov::readString(input, &first_length);
+    int second_length = -1;
+    char const *const second = sharov::readString(input, &second_length);
     ++checks;
     if (first == nullptr || second == nullptr) {
       std::cout << "FAIL two lines: readString returned null\n";
@@ -287,9 +287,9 @@ namespace {
     } else if (std::strcmp(first, "first") != 0 || std::strcmp(second, "second") != 0) {
       std::cout << "FAIL two lines: got \"" << first << "\" and \"" << second << "\"\n";
       ++failures;
-    } else if (firstLength != static_cast< int >(std::strlen("first"))
-        || secondLength != static_cast< int >(std::strlen("second"))) {
-      std::cout << "FAIL two lines: lengths " << firstLength << " and " << secondLength << "\n";
+    } else if (first_length != static_cast< int >(std::strlen("first"))
+        || second_length != static_cast< int >(std::strlen("second"))) {
+      std::cout << "FAIL two lines: lengths " << first_length << " and " << second_length << "\n";
       ++failures;
     }
     delete[] first;

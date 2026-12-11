@@ -12,20 +12,20 @@ namespace sharov {
 
   int runLab()
   {
-    int sourceLength = 0;
-    const char *const source = readString(std::cin, &sourceLength);
+    int source_length = 0;
+    const char *const source = readString(std::cin, &source_length);
     if (source == nullptr) {
       std::cerr << "error: cannot allocate memory for the input string\n";
       return 1;
     }
 
-    if (sourceLength > INT_MAX - kResultCapacityReserve) {
+    if (source_length > INT_MAX - kResultCapacityReserve) {
       delete[] source;
       std::cerr << "error: the input string is too long\n";
       return 1;
     }
 
-    const int resultCapacity = sourceLength + kResultCapacityReserve;
+    const int resultCapacity = source_length + kResultCapacityReserve;
     char *result = nullptr;
     try {
       result = new char[resultCapacity];
@@ -35,14 +35,14 @@ namespace sharov {
       return 1;
     }
 
-    int exitCode = 0;
+    int exit_code = 0;
     const int activeCount = getActiveVariantCount();
     for (int i = 0; i < activeCount; ++i) {
       const char *const name = getActiveVariant(i);
       const int resultLength = applyVariant(name, source, result, resultCapacity);
       if (resultLength < 0) {
         std::cerr << "error: cannot apply variant " << name << "\n";
-        exitCode = 1;
+        exit_code = 1;
         break;
       }
       std::cout << result << "\n";
@@ -50,7 +50,7 @@ namespace sharov {
 
     delete[] result;
     delete[] source;
-    return exitCode;
+    return exit_code;
   }
 }
 

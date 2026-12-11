@@ -65,12 +65,12 @@ namespace sharov {
     return nullptr;
   }
 
-  int applyVariant(const char *const name, const char *const src, char *const dst, int dstCapacity)
+  int applyVariant(const char *const name, const char *const src, char *const dst, int dst_capacity)
   {
     const VariantEntry *const entry = findVariant(name);
     if (entry == nullptr) {
       return -1;
     }
-    return entry->apply(src, dst, dstCapacity);
+    return entry->apply(src, dst, dst_capacity);
   }
 }

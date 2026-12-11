@@ -104,7 +104,7 @@ namespace sharov {
       return count;
     }
 
-    int writeNumber(int value, char *const dst, int dstCapacity)
+    int writeNumber(int value, char *const dst, int dst_capacity)
     {
       char digits[kNumberBufferSize];
       int count = 0;
@@ -117,7 +117,7 @@ namespace sharov {
         ++count;
         value = value / kDecimalBase;
       }
-      if (count >= dstCapacity) {
+      if (count >= dst_capacity) {
         return -1;
       }
       for (int i = 0; i < count; ++i) {
@@ -128,106 +128,106 @@ namespace sharov {
     }
   }
 
-  int spcRmv(const char *const src, char *const dst, int dstCapacity)
+  int spcRmv(const char *const src, char *const dst, int dst_capacity)
   {
     int position = 0;
-    int pendingSpace = 0;
+    int pending_space = 0;
     for (int i = 0; src[i] != '\0'; ++i) {
       const int character = static_cast< unsigned char >(src[i]);
       if (isSpaceCharacter(character) != 0) {
         if (position > 0) {
-          pendingSpace = 1;
+          pending_space = 1;
         }
       } else {
-        if (pendingSpace != 0) {
-          if (position >= dstCapacity) {
+        if (pending_space != 0) {
+          if (position >= dst_capacity) {
             return -1;
           }
           dst[position] = ' ';
           ++position;
-          pendingSpace = 0;
+          pending_space = 0;
         }
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = src[i];
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int decRmv(const char *const src, char *const dst, int dstCapacity)
+  int decRmv(const char *const src, char *const dst, int dst_capacity)
   {
     int position = 0;
     for (int i = 0; src[i] != '\0'; ++i) {
       if (isDigitCharacter(static_cast< unsigned char >(src[i])) == 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = src[i];
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int latRmv(const char *const src, char *const dst, int dstCapacity)
+  int latRmv(const char *const src, char *const dst, int dst_capacity)
   {
     int position = 0;
     for (int i = 0; src[i] != '\0'; ++i) {
       if (isLatinLetter(static_cast< unsigned char >(src[i])) == 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = src[i];
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int cmnSym(const char *const src, char *const dst, int dstCapacity)
+  int cmnSym(const char *const src, char *const dst, int dst_capacity)
   {
     const char second[] = "abc ef";
     int position = 0;
     for (int i = 0; src[i] != '\0'; ++i) {
       const int character = static_cast< unsigned char >(src[i]);
       if (containsCharacter(second, character) != 0 && isFirstOccurrence(src, character, i) != 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = src[i];
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int uncSym(const char *const src, char *const dst, int dstCapacity)
+  int uncSym(const char *const src, char *const dst, int dst_capacity)
   {
     const char second[] = "abc ef";
     int position = 0;
     for (int i = 0; second[i] != '\0'; ++i) {
       const int character = static_cast< unsigned char >(second[i]);
       if (containsCharacter(src, character) == 0 && isFirstOccurrence(second, character, i) != 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = second[i];
@@ -237,46 +237,46 @@ namespace sharov {
     for (int i = 0; src[i] != '\0'; ++i) {
       const int character = static_cast< unsigned char >(src[i]);
       if (containsCharacter(second, character) == 0 && isFirstOccurrence(src, character, i) != 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = src[i];
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int repSym(const char *const src, char *const dst, int dstCapacity)
+  int repSym(const char *const src, char *const dst, int dst_capacity)
   {
     int position = 0;
     for (int i = 0; src[i] != '\0'; ++i) {
       const int character = static_cast< unsigned char >(src[i]);
       if (countOccurrences(src, character) > 1 && isFirstOccurrence(src, character, i) != 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = src[i];
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int difLat(const char *const src, char *const dst, int dstCapacity)
+  int difLat(const char *const src, char *const dst, int dst_capacity)
   {
-    return writeNumber(countBits(latinLetterMask(src)), dst, dstCapacity);
+    return writeNumber(countBits(latinLetterMask(src)), dst, dst_capacity);
   }
 
-  int hasRep(const char *const src, char *const dst, int dstCapacity)
+  int hasRep(const char *const src, char *const dst, int dst_capacity)
   {
     int found = 0;
     for (int i = 0; src[i] != '\0' && found == 0; ++i) {
@@ -284,10 +284,10 @@ namespace sharov {
         found = 1;
       }
     }
-    return writeNumber(found, dst, dstCapacity);
+    return writeNumber(found, dst, dst_capacity);
   }
 
-  int seqSym(const char *const src, char *const dst, int dstCapacity)
+  int seqSym(const char *const src, char *const dst, int dst_capacity)
   {
     int found = 0;
     for (int i = 1; src[i] != '\0' && found == 0; ++i) {
@@ -295,16 +295,16 @@ namespace sharov {
         found = 1;
       }
     }
-    return writeNumber(found, dst, dstCapacity);
+    return writeNumber(found, dst, dst_capacity);
   }
 
-  int rplSym(const char *const src, char *const dst, int dstCapacity)
+  int rplSym(const char *const src, char *const dst, int dst_capacity)
   {
     const char from = 'c';
     const char to = 'b';
     int position = 0;
     for (int i = 0; src[i] != '\0'; ++i) {
-      if (position >= dstCapacity) {
+      if (position >= dst_capacity) {
         return -1;
       }
       if (src[i] == from) {
@@ -314,18 +314,18 @@ namespace sharov {
       }
       ++position;
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int uppLow(const char *const src, char *const dst, int dstCapacity)
+  int uppLow(const char *const src, char *const dst, int dst_capacity)
   {
     int position = 0;
     for (int i = 0; src[i] != '\0'; ++i) {
-      if (position >= dstCapacity) {
+      if (position >= dst_capacity) {
         return -1;
       }
       const int character = static_cast< unsigned char >(src[i]);
@@ -336,14 +336,14 @@ namespace sharov {
       }
       ++position;
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int uniTwo(const char *const src, char *const dst, int dstCapacity)
+  int uniTwo(const char *const src, char *const dst, int dst_capacity)
   {
     const char second[] = "def ";
     const int firstLength = getLength(src);
@@ -352,28 +352,28 @@ namespace sharov {
     int position = 0;
     for (int i = 0; i < maxLength; ++i) {
       if (i < firstLength) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = src[i];
         ++position;
       }
       if (i < secondLength) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = second[i];
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int hasSam(const char *const src, char *const dst, int dstCapacity)
+  int hasSam(const char *const src, char *const dst, int dst_capacity)
   {
     const char second[] = "abs";
     int found = 0;
@@ -382,55 +382,55 @@ namespace sharov {
         found = 1;
       }
     }
-    return writeNumber(found, dst, dstCapacity);
+    return writeNumber(found, dst, dst_capacity);
   }
 
-  int shrSym(const char *const src, char *const dst, int dstCapacity)
+  int shrSym(const char *const src, char *const dst, int dst_capacity)
   {
     const int mask = latinLetterMask(src);
     int position = 0;
     for (int i = 0; i < kLatinLetterCount; ++i) {
       if ((mask & (1 << i)) == 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = static_cast< char >('a' + i);
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int excSnd(const char *const src, char *const dst, int dstCapacity)
+  int excSnd(const char *const src, char *const dst, int dst_capacity)
   {
     const char second[] = "abc";
     int position = 0;
     for (int i = 0; src[i] != '\0'; ++i) {
       if (containsCharacter(second, static_cast< unsigned char >(src[i])) == 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = src[i];
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int dgtSnd(const char *const src, char *const dst, int dstCapacity)
+  int dgtSnd(const char *const src, char *const dst, int dst_capacity)
   {
     const char second[] = "g1h2k";
     int position = 0;
     for (int i = 0; src[i] != '\0'; ++i) {
-      if (position >= dstCapacity) {
+      if (position >= dst_capacity) {
         return -1;
       }
       dst[position] = src[i];
@@ -438,21 +438,21 @@ namespace sharov {
     }
     for (int i = 0; second[i] != '\0'; ++i) {
       if (isDigitCharacter(static_cast< unsigned char >(second[i])) != 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = second[i];
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int repDgt(const char *const src, char *const dst, int dstCapacity)
+  int repDgt(const char *const src, char *const dst, int dst_capacity)
   {
     int found = 0;
     for (int i = 0; src[i] != '\0' && found == 0; ++i) {
@@ -461,34 +461,34 @@ namespace sharov {
         found = 1;
       }
     }
-    return writeNumber(found, dst, dstCapacity);
+    return writeNumber(found, dst, dst_capacity);
   }
 
-  int rmvVow(const char *const src, char *const dst, int dstCapacity)
+  int rmvVow(const char *const src, char *const dst, int dst_capacity)
   {
     int position = 0;
     for (int i = 0; src[i] != '\0'; ++i) {
       if (isLatinVowel(static_cast< unsigned char >(src[i])) == 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = src[i];
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
     return position;
   }
 
-  int frqTop(const char *const src, char *const dst, int dstCapacity)
+  int frqTop(const char *const src, char *const dst, int dst_capacity)
   {
     int counts[kCharacterTableSize] = {0};
-    int firstPositions[kCharacterTableSize] = {0};
+    int first_positions[kCharacterTableSize] = {0};
     for (int i = 0; i < kCharacterTableSize; ++i) {
-      firstPositions[i] = -1;
+      first_positions[i] = -1;
     }
     for (int i = 0; src[i] != '\0'; ++i) {
       const int character = static_cast< unsigned char >(src[i]);
@@ -496,32 +496,32 @@ namespace sharov {
         continue;
       }
       if (counts[character] == 0) {
-        firstPositions[character] = i;
+        first_positions[character] = i;
       }
       ++counts[character];
     }
     int selected[kTopCount] = {0};
-    int selectedCount = 0;
-    while (selectedCount < kTopCount) {
+    int selected_count = 0;
+    while (selected_count < kTopCount) {
       int best = -1;
       for (int character = 0; character < kCharacterTableSize; ++character) {
         if (counts[character] == 0) {
           continue;
         }
         if (best < 0 || counts[character] > counts[best]
-            || (counts[character] == counts[best] && firstPositions[character] < firstPositions[best])) {
+            || (counts[character] == counts[best] && first_positions[character] < first_positions[best])) {
           best = character;
         }
       }
       if (best < 0) {
         break;
       }
-      selected[selectedCount] = best;
-      ++selectedCount;
+      selected[selected_count] = best;
+      ++selected_count;
       counts[best] = 0;
     }
-    for (int i = 0; i < selectedCount; ++i) {
-      for (int j = i + 1; j < selectedCount; ++j) {
+    for (int i = 0; i < selected_count; ++i) {
+      for (int j = i + 1; j < selected_count; ++j) {
         if (selected[j] < selected[i]) {
           const int temporary = selected[i];
           selected[i] = selected[j];
@@ -529,31 +529,31 @@ namespace sharov {
         }
       }
     }
-    if (selectedCount >= dstCapacity) {
+    if (selected_count >= dst_capacity) {
       return -1;
     }
-    for (int i = 0; i < selectedCount; ++i) {
+    for (int i = 0; i < selected_count; ++i) {
       dst[i] = static_cast< char >(selected[i]);
     }
-    dst[selectedCount] = '\0';
-    return selectedCount;
+    dst[selected_count] = '\0';
+    return selected_count;
   }
 
-  int latTwo(const char *const src, char *const dst, int dstCapacity)
+  int latTwo(const char *const src, char *const dst, int dst_capacity)
   {
     const char second[] = "def ghk";
     const int mask = latinLetterMask(src) | latinLetterMask(second);
     int position = 0;
     for (int i = 0; i < kLatinLetterCount; ++i) {
       if ((mask & (1 << i)) != 0) {
-        if (position >= dstCapacity) {
+        if (position >= dst_capacity) {
           return -1;
         }
         dst[position] = static_cast< char >('a' + i);
         ++position;
       }
     }
-    if (position >= dstCapacity) {
+    if (position >= dst_capacity) {
       return -1;
     }
     dst[position] = '\0';
