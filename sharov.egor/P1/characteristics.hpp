@@ -18,11 +18,11 @@ namespace sharov {
 
   private:
     int previous_;
-    int beforePrevious_;
+    int before_previous_;
     int size_;
-    int currentDecLength_;
-    int maxDecLength_;
-    int locMaxCount_;
+    int current_dec_length_;
+    int max_dec_length_;
+    int loc_max_count_;
   };
 }
 

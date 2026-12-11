@@ -23,17 +23,17 @@ namespace sharov {
     }
     const long long limit = negative ? -static_cast< long long >(INT_MIN) : static_cast< long long >(INT_MAX);
     long long magnitude = 0;
-    int digitCount = 0;
+    int digit_count = 0;
     while (character != EOF && std::isdigit(character) != 0) {
       const int digit = character - '0';
       if (magnitude > (limit - digit) / 10) {
         return ReadStatus::overflow;
       }
       magnitude = magnitude * 10 + digit;
-      ++digitCount;
+      ++digit_count;
       character = input.get();
     }
-    if (digitCount == 0) {
+    if (digit_count == 0) {
       return ReadStatus::invalidToken;
     }
     if (character != EOF && std::isspace(character) == 0) {

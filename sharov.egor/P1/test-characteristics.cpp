@@ -7,11 +7,18 @@
 #include "characteristics.hpp"
 
 namespace {
+  constexpr int RANDOM_MAX_LENGTH = 24;
+  constexpr int RANDOM_VALUE_LIMIT = 6;
+  constexpr int TEST_EIGHT = 8;
+  constexpr int TEST_FIVE = 5;
+  constexpr int TEST_NINE = 9;
+  constexpr int TEST_SEVEN = 7;
+  constexpr int TEST_SIX = 6;
   constexpr unsigned int RANDOM_SEED = 20261123U;
   constexpr int RANDOM_CASE_COUNT = 300;
 
-  int checksCount = 0;
-  int failuresCount = 0;
+  int checks_count = 0;
+  int failures_count = 0;
 
   sharov::SequenceCharacteristics build(const std::vector< int > &values)
   {
@@ -33,10 +40,10 @@ namespace {
 
   void checkMonDec(const std::vector< int > &values, int expected, const char *const label)
   {
-    ++checksCount;
+    ++checks_count;
     const int actual = build(values).getMonDec();
     if (actual != expected) {
-      ++failuresCount;
+      ++failures_count;
       std::cout << "FAIL " << label << ": MON-DEC expected " << expected << ", actual " << actual;
       printSequence(values);
     }
@@ -44,10 +51,10 @@ namespace {
 
   void checkLocMax(const std::vector< int > &values, int expected, const char *const label)
   {
-    ++checksCount;
+    ++checks_count;
     const int actual = build(values).getLocMax();
     if (actual != expected) {
-      ++failuresCount;
+      ++failures_count;
       std::cout << "FAIL " << label << ": LOC-MAX expected " << expected << ", actual " << actual;
       printSequence(values);
     }
@@ -55,10 +62,10 @@ namespace {
 
   void checkDefined(const std::vector< int > &values, bool expected, const char *const label)
   {
-    ++checksCount;
+    ++checks_count;
     const bool actual = build(values).isLocMaxDefined();
     if (actual != expected) {
-      ++failuresCount;
+      ++failures_count;
       std::cout << "FAIL " << label << ": LOC-MAX defined expected " << expected << ", actual " << actual;
       printSequence(values);
     }
@@ -66,10 +73,10 @@ namespace {
 
   void checkSize(const std::vector< int > &values, int expected, const char *const label)
   {
-    ++checksCount;
+    ++checks_count;
     const int actual = build(values).getSize();
     if (actual != expected) {
-      ++failuresCount;
+      ++failures_count;
       std::cout << "FAIL " << label << ": size expected " << expected << ", actual " << actual;
       printSequence(values);
     }
@@ -77,18 +84,18 @@ namespace {
 
   void checkTrue(bool actual, const char *const label)
   {
-    ++checksCount;
+    ++checks_count;
     if (!actual) {
-      ++failuresCount;
+      ++failures_count;
       std::cout << "FAIL " << label << ": expected true, actual false\n";
     }
   }
 
   void checkFalse(bool actual, const char *const label)
   {
-    ++checksCount;
+    ++checks_count;
     if (actual) {
-      ++failuresCount;
+      ++failures_count;
       std::cout << "FAIL " << label << ": expected false, actual true\n";
     }
   }
@@ -99,15 +106,15 @@ namespace {
     const std::size_t size = values.size();
     for (std::size_t begin = 0; begin < size; ++begin) {
       for (std::size_t end = begin + 1; end <= size; ++end) {
-        bool nonIncreasing = true;
+        bool non_increasing = true;
         for (std::size_t i = begin + 1; i < end; ++i) {
           if (values[i] > values[i - 1]) {
-            nonIncreasing = false;
+            non_increasing = false;
             break;
           }
         }
         const int length = static_cast< int >(end - begin);
-        if (nonIncreasing && length > best) {
+        if (non_increasing && length > best) {
           best = length;
         }
       }
@@ -128,15 +135,16 @@ namespace {
 
   void testMonDec()
   {
-    checkMonDec({3, 2, 8, 4, 4, 2, 1}, 5, "MON-DEC pdf example");
+    checkMonDec({3, 2, TEST_EIGHT, 4, 4, 2, 1}, TEST_FIVE, "MON-DEC pdf example");
     checkMonDec({1}, 1, "MON-DEC single element");
     checkMonDec(std::vector< int >(), 0, "MON-DEC empty sequence");
     checkMonDec({1, 2, 3}, 1, "MON-DEC strictly increasing");
     checkMonDec({1, 1, 1, 1}, 4, "MON-DEC equal elements");
-    checkMonDec({10, 9, 8, 7, 6, 5, 4, 3, 2, 1}, 10, "MON-DEC fully decreasing");
+    checkMonDec(
+        {10, TEST_NINE, TEST_EIGHT, TEST_SEVEN, TEST_SIX, TEST_FIVE, 4, 3, 2, 1}, 10, "MON-DEC fully decreasing");
     checkMonDec({-1, -2, -3}, 3, "MON-DEC negative decreasing");
     checkMonDec({-3, -2, -1}, 1, "MON-DEC negative increasing");
-    checkMonDec({2, 2, 4, 1, 3, 3, 5}, 2, "MON-DEC pdf mon inc sequence");
+    checkMonDec({2, 2, 4, 1, 3, 3, TEST_FIVE}, 2, "MON-DEC pdf mon inc sequence");
     checkMonDec({1, 3, 2}, 2, "MON-DEC short sequence");
     checkMonDec({1, 3, 3, 2, 4, 1}, 3, "MON-DEC pdf loc max sequence");
     checkMonDec({INT_MAX, INT_MIN}, 2, "MON-DEC extreme values");
@@ -150,7 +158,7 @@ namespace {
     checkLocMax({1}, 0, "LOC-MAX single element");
     checkLocMax({1, 2}, 0, "LOC-MAX two elements increasing");
     checkLocMax({2, 1}, 0, "LOC-MAX two elements decreasing");
-    checkLocMax({3, 2, 8, 4, 4, 2, 1}, 1, "LOC-MAX peak inside mon dec sequence");
+    checkLocMax({3, 2, TEST_EIGHT, 4, 4, 2, 1}, 1, "LOC-MAX peak inside mon dec sequence");
     checkLocMax({1, 3, 1, 3, 1}, 2, "LOC-MAX two peaks");
     checkLocMax({-3, -1, -2}, 1, "LOC-MAX negative peak");
     checkLocMax({1, INT_MAX, 2}, 1, "LOC-MAX extreme peak");
@@ -176,42 +184,42 @@ namespace {
     checkTrue(sharov::isLocalMaximum(1, 3, 2), "1 3 2 has a local maximum");
     checkFalse(sharov::isLocalMaximum(3, 3, 2), "equal left neighbour is not a local maximum");
     checkFalse(sharov::isLocalMaximum(1, 3, 3), "equal right neighbour is not a local maximum");
-    checkFalse(sharov::isLocalMaximum(5, 3, 1), "decreasing triple has no local maximum");
+    checkFalse(sharov::isLocalMaximum(TEST_FIVE, 3, 1), "decreasing triple has no local maximum");
     checkTrue(sharov::isLocalMaximum(INT_MIN, INT_MAX, INT_MIN), "extreme values form a local maximum");
   }
 
   void testRandomAgainstBruteForce()
   {
     std::mt19937 generator(RANDOM_SEED);
-    std::uniform_int_distribution< int > lengthDistribution(0, 24);
-    std::uniform_int_distribution< int > valueDistribution(-6, 6);
-    for (int caseIndex = 0; caseIndex < RANDOM_CASE_COUNT; ++caseIndex) {
-      const int length = lengthDistribution(generator);
+    std::uniform_int_distribution< int > length_distribution(0, RANDOM_MAX_LENGTH);
+    std::uniform_int_distribution< int > value_distribution(-RANDOM_VALUE_LIMIT, RANDOM_VALUE_LIMIT);
+    for (int case_index = 0; case_index < RANDOM_CASE_COUNT; ++case_index) {
+      const int length = length_distribution(generator);
       std::vector< int > values;
       for (int i = 0; i < length; ++i) {
-        values.push_back(valueDistribution(generator));
+        values.push_back(value_distribution(generator));
       }
       const sharov::SequenceCharacteristics characteristics = build(values);
       const int expectedMonDec = bruteMonDec(values);
       const bool expectedDefined = !values.empty();
       const int expectedLocMax = bruteLocMax(values);
-      ++checksCount;
+      ++checks_count;
       if (characteristics.getMonDec() != expectedMonDec) {
-        ++failuresCount;
-        std::cout << "FAIL random case " << caseIndex << ": MON-DEC expected " << expectedMonDec << ", actual "
+        ++failures_count;
+        std::cout << "FAIL random case " << case_index << ": MON-DEC expected " << expectedMonDec << ", actual "
                   << characteristics.getMonDec();
         printSequence(values);
       }
-      ++checksCount;
+      ++checks_count;
       if (characteristics.isLocMaxDefined() != expectedDefined) {
-        ++failuresCount;
-        std::cout << "FAIL random case " << caseIndex << ": LOC-MAX defined differs from non-empty sequence";
+        ++failures_count;
+        std::cout << "FAIL random case " << case_index << ": LOC-MAX defined differs from non-empty sequence";
         printSequence(values);
       }
-      ++checksCount;
+      ++checks_count;
       if (expectedDefined && characteristics.getLocMax() != expectedLocMax) {
-        ++failuresCount;
-        std::cout << "FAIL random case " << caseIndex << ": LOC-MAX expected " << expectedLocMax << ", actual "
+        ++failures_count;
+        std::cout << "FAIL random case " << case_index << ": LOC-MAX expected " << expectedLocMax << ", actual "
                   << characteristics.getLocMax();
         printSequence(values);
       }
@@ -226,10 +234,10 @@ int main()
   testDefinition();
   testPureFunctions();
   testRandomAgainstBruteForce();
-  if (failuresCount == 0) {
-    std::cout << "ALL TESTS PASSED: " << checksCount << " checks\n";
+  if (failures_count == 0) {
+    std::cout << "ALL TESTS PASSED: " << checks_count << " checks\n";
     return 0;
   }
-  std::cout << "TESTS FAILED: " << failuresCount << " of " << checksCount << " checks failed\n";
+  std::cout << "TESTS FAILED: " << failures_count << " of " << checks_count << " checks failed\n";
   return 1;
 }

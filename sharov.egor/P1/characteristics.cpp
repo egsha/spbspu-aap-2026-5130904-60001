@@ -13,30 +13,30 @@ namespace sharov {
 
   SequenceCharacteristics::SequenceCharacteristics():
     previous_(0),
-    beforePrevious_(0),
+    before_previous_(0),
     size_(0),
-    currentDecLength_(0),
-    maxDecLength_(0),
-    locMaxCount_(0)
+    current_dec_length_(0),
+    max_dec_length_(0),
+    loc_max_count_(0)
   {}
 
   void SequenceCharacteristics::add(int value)
   {
     if (size_ == 0) {
-      currentDecLength_ = 1;
+      current_dec_length_ = 1;
     } else if (isNonIncreasingStep(previous_, value)) {
-      ++currentDecLength_;
+      ++current_dec_length_;
     } else {
-      currentDecLength_ = 1;
+      current_dec_length_ = 1;
     }
-    if (currentDecLength_ > maxDecLength_) {
-      maxDecLength_ = currentDecLength_;
+    if (current_dec_length_ > max_dec_length_) {
+      max_dec_length_ = current_dec_length_;
     }
     const bool hasPreviousNeighbours = size_ >= 2;
-    if (hasPreviousNeighbours && isLocalMaximum(beforePrevious_, previous_, value)) {
-      ++locMaxCount_;
+    if (hasPreviousNeighbours && isLocalMaximum(before_previous_, previous_, value)) {
+      ++loc_max_count_;
     }
-    beforePrevious_ = previous_;
+    before_previous_ = previous_;
     previous_ = value;
     ++size_;
   }
@@ -48,7 +48,7 @@ namespace sharov {
 
   int SequenceCharacteristics::getMonDec() const
   {
-    return maxDecLength_;
+    return max_dec_length_;
   }
 
   bool SequenceCharacteristics::isLocMaxDefined() const
@@ -58,6 +58,6 @@ namespace sharov {
 
   int SequenceCharacteristics::getLocMax() const
   {
-    return locMaxCount_;
+    return loc_max_count_;
   }
 }
