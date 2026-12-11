@@ -40,12 +40,12 @@ namespace sharov {
 
   rectangle_t Triangle::getFrameRect() const
   {
-    const double minimumX = std::min(std::min(first_.x, second_.x), third_.x);
-    const double maximumX = std::max(std::max(first_.x, second_.x), third_.x);
-    const double minimumY = std::min(std::min(first_.y, second_.y), third_.y);
-    const double maximumY = std::max(std::max(first_.y, second_.y), third_.y);
-    const point_t center{(minimumX + maximumX) * HALF, (minimumY + maximumY) * HALF};
-    return rectangle_t{maximumX - minimumX, maximumY - minimumY, center};
+    const double minimum_x = std::min(std::min(first_.x, second_.x), third_.x);
+    const double maximum_x = std::max(std::max(first_.x, second_.x), third_.x);
+    const double minimum_y = std::min(std::min(first_.y, second_.y), third_.y);
+    const double maximum_y = std::max(std::max(first_.y, second_.y), third_.y);
+    const point_t center{(minimum_x + maximum_x) * HALF, (minimum_y + maximum_y) * HALF};
+    return rectangle_t{maximum_x - minimum_x, maximum_y - minimum_y, center};
   }
 
   point_t Triangle::getCentroid() const

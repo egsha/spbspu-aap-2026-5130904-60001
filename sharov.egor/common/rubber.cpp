@@ -15,56 +15,56 @@ namespace sharov {
     }
   }
 
-  Rubber::Rubber(double outerRadius, double innerRadius, const point_t &outerCenter, const point_t &innerCenter):
-    outerRadius_(outerRadius),
-    innerRadius_(innerRadius),
-    outerCenter_(outerCenter),
-    innerCenter_(innerCenter)
+  Rubber::Rubber(double outer_radius, double inner_radius, const point_t &outer_center, const point_t &inner_center):
+    outer_radius_(outer_radius),
+    inner_radius_(inner_radius),
+    outer_center_(outer_center),
+    inner_center_(inner_center)
   {
-    validatePositive(outerRadius_, "rubber outer radius must be positive");
-    validatePositive(innerRadius_, "rubber inner radius must be positive");
-    if (!(outerRadius_ > innerRadius_)) {
+    validatePositive(outer_radius_, "rubber outer radius must be positive");
+    validatePositive(inner_radius_, "rubber inner radius must be positive");
+    if (!(outer_radius_ > inner_radius_)) {
       throw std::invalid_argument("rubber outer radius must be greater than the inner radius");
     }
-    const double distance = getDistance(outerCenter_, innerCenter_);
+    const double distance = getDistance(outer_center_, inner_center_);
     if (!(distance > 0.0)) {
       throw std::invalid_argument("rubber circles must not be coaxial");
     }
-    if (!(distance + innerRadius_ <= outerRadius_)) {
+    if (!(distance + inner_radius_ <= outer_radius_)) {
       throw std::invalid_argument("rubber inner circle must lie inside the outer one");
     }
   }
 
   double Rubber::getArea() const
   {
-    return PI * (outerRadius_ * outerRadius_ - innerRadius_ * innerRadius_);
+    return PI * (outer_radius_ * outer_radius_ - inner_radius_ * inner_radius_);
   }
 
   rectangle_t Rubber::getFrameRect() const
   {
-    return rectangle_t{DIAMETER_FACTOR * outerRadius_, DIAMETER_FACTOR * outerRadius_, outerCenter_};
+    return rectangle_t{DIAMETER_FACTOR * outer_radius_, DIAMETER_FACTOR * outer_radius_, outer_center_};
   }
 
   void Rubber::move(const point_t &position)
   {
-    move(position.x - innerCenter_.x, position.y - innerCenter_.y);
+    move(position.x - inner_center_.x, position.y - inner_center_.y);
   }
 
   void Rubber::move(double dx, double dy)
   {
-    outerCenter_.x += dx;
-    outerCenter_.y += dy;
-    innerCenter_.x += dx;
-    innerCenter_.y += dy;
+    outer_center_.x += dx;
+    outer_center_.y += dy;
+    inner_center_.x += dx;
+    inner_center_.y += dy;
   }
 
   void Rubber::scale(double coefficient)
   {
     validatePositive(coefficient, "scale coefficient must be positive");
-    outerRadius_ *= coefficient;
-    innerRadius_ *= coefficient;
-    outerCenter_.x = innerCenter_.x + (outerCenter_.x - innerCenter_.x) * coefficient;
-    outerCenter_.y = innerCenter_.y + (outerCenter_.y - innerCenter_.y) * coefficient;
+    outer_radius_ *= coefficient;
+    inner_radius_ *= coefficient;
+    outer_center_.x = inner_center_.x + (outer_center_.x - inner_center_.x) * coefficient;
+    outer_center_.y = inner_center_.y + (outer_center_.y - inner_center_.y) * coefficient;
   }
 
 }

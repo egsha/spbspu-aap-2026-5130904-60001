@@ -7,7 +7,7 @@
 namespace sharov {
   class Diamond: public Shape {
   public:
-    Diamond(double horizontalDiagonal, double verticalDiagonal, const point_t &center);
+    Diamond(double horizontal_diagonal, double vertical_diagonal, const point_t &center);
 
     double getArea() const override;
     rectangle_t getFrameRect() const override;
@@ -16,8 +16,8 @@ namespace sharov {
     void scale(double coefficient) override;
 
   private:
-    double horizontalDiagonal_;
-    double verticalDiagonal_;
+    double horizontal_diagonal_;
+    double vertical_diagonal_;
     point_t center_;
   };
 }

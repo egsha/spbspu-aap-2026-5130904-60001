@@ -7,7 +7,7 @@
 namespace sharov {
   class Ellipse: public Shape {
   public:
-    Ellipse(double horizontalRadius, double verticalRadius, const point_t &center);
+    Ellipse(double horizontal_radius, double vertical_radius, const point_t &center);
 
     double getArea() const override;
     rectangle_t getFrameRect() const override;
@@ -16,8 +16,8 @@ namespace sharov {
     void scale(double coefficient) override;
 
   private:
-    double horizontalRadius_;
-    double verticalRadius_;
+    double horizontal_radius_;
+    double vertical_radius_;
     point_t center_;
   };
 }

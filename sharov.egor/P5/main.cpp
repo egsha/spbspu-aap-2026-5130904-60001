@@ -41,49 +41,49 @@ namespace sharov {
     constexpr point_t TRIANGLE_SECOND{TRIANGLE_LEG_X, 0.0};
     constexpr point_t TRIANGLE_THIRD{0.0, TRIANGLE_LEG_Y};
 
-    void printFrameRect(const rectangle_t &frameRect)
+    void printFrameRect(const rectangle_t &frame_rect)
     {
-      std::cout << "pos = (" << frameRect.pos.x << ", " << frameRect.pos.y << "), width = " << frameRect.width
-                << ", height = " << frameRect.height;
+      std::cout << "pos = (" << frame_rect.pos.x << ", " << frame_rect.pos.y << "), width = " << frame_rect.width
+                << ", height = " << frame_rect.height;
     }
 
     double getTotalArea(Shape *const *const shapes, int count)
     {
-      double totalArea = 0.0;
+      double total_area = 0.0;
       for (int i = 0; i < count; ++i) {
-        totalArea += shapes[i]->getArea();
+        total_area += shapes[i]->getArea();
       }
-      return totalArea;
+      return total_area;
     }
 
     rectangle_t getCommonFrameRect(Shape *const *const shapes, int count)
     {
       const rectangle_t first = shapes[0]->getFrameRect();
-      double minimumX = first.pos.x - first.width * HALF;
-      double maximumX = first.pos.x + first.width * HALF;
-      double minimumY = first.pos.y - first.height * HALF;
-      double maximumY = first.pos.y + first.height * HALF;
+      double minimum_x = first.pos.x - first.width * HALF;
+      double maximum_x = first.pos.x + first.width * HALF;
+      double minimum_y = first.pos.y - first.height * HALF;
+      double maximum_y = first.pos.y + first.height * HALF;
       for (int i = 1; i < count; ++i) {
-        const rectangle_t frameRect = shapes[i]->getFrameRect();
-        const double left = frameRect.pos.x - frameRect.width * HALF;
-        const double right = frameRect.pos.x + frameRect.width * HALF;
-        const double bottom = frameRect.pos.y - frameRect.height * HALF;
-        const double top = frameRect.pos.y + frameRect.height * HALF;
-        if (left < minimumX) {
-          minimumX = left;
+        const rectangle_t frame_rect = shapes[i]->getFrameRect();
+        const double left = frame_rect.pos.x - frame_rect.width * HALF;
+        const double right = frame_rect.pos.x + frame_rect.width * HALF;
+        const double bottom = frame_rect.pos.y - frame_rect.height * HALF;
+        const double top = frame_rect.pos.y + frame_rect.height * HALF;
+        if (left < minimum_x) {
+          minimum_x = left;
         }
-        if (right > maximumX) {
-          maximumX = right;
+        if (right > maximum_x) {
+          maximum_x = right;
         }
-        if (bottom < minimumY) {
-          minimumY = bottom;
+        if (bottom < minimum_y) {
+          minimum_y = bottom;
         }
-        if (top > maximumY) {
-          maximumY = top;
+        if (top > maximum_y) {
+          maximum_y = top;
         }
       }
-      const point_t center{(minimumX + maximumX) * HALF, (minimumY + maximumY) * HALF};
-      return rectangle_t{maximumX - minimumX, maximumY - minimumY, center};
+      const point_t center{(minimum_x + maximum_x) * HALF, (minimum_y + maximum_y) * HALF};
+      return rectangle_t{maximum_x - minimum_x, maximum_y - minimum_y, center};
     }
 
     void printReport(const char *const title, Shape *const *const shapes, const char *const *const names, int count)
@@ -137,11 +137,11 @@ namespace sharov {
     std::cout << std::fixed << std::setprecision(4);
     printReport("Shapes before scaling:", shapes, names, shapeCount);
 
-    double pointX = 0.0;
-    double pointY = 0.0;
+    double point_x = 0.0;
+    double point_y = 0.0;
     double coefficient = 0.0;
     std::cout << "\nEnter the scaling point and the coefficient (x y coefficient): ";
-    if (!(std::cin >> pointX >> pointY >> coefficient)) {
+    if (!(std::cin >> point_x >> point_y >> coefficient)) {
       std::cerr << "error: failed to read the scaling point and the coefficient\n";
       return 1;
     }
@@ -150,7 +150,7 @@ namespace sharov {
       return 2;
     }
 
-    scaleShapes(shapes, shapeCount, point_t{pointX, pointY}, coefficient);
+    scaleShapes(shapes, shapeCount, point_t{point_x, point_y}, coefficient);
     printReport("\nShapes after scaling:", shapes, names, shapeCount);
     return 0;
   }

@@ -7,7 +7,7 @@
 namespace sharov {
   class Ring: public Shape {
   public:
-    Ring(double outerRadius, double innerRadius, const point_t &center);
+    Ring(double outer_radius, double inner_radius, const point_t &center);
 
     double getArea() const override;
     rectangle_t getFrameRect() const override;
@@ -16,8 +16,8 @@ namespace sharov {
     void scale(double coefficient) override;
 
   private:
-    double outerRadius_;
-    double innerRadius_;
+    double outer_radius_;
+    double inner_radius_;
     point_t center_;
   };
 }
