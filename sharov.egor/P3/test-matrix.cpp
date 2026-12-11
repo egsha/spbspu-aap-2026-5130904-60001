@@ -11,6 +11,21 @@
 #include "variants.hpp"
 
 namespace {
+  constexpr int TEST_EIGHT = 8;
+  constexpr int TEST_ELEVEN = 11;
+  constexpr int TEST_FIFTEEN = 15;
+  constexpr int TEST_FIVE = 5;
+  constexpr int TEST_FORTY_TWO = 42;
+  constexpr int TEST_FOURTEEN = 14;
+  constexpr long long TEST_INT_MAX_LONG = 2147483647LL;
+  constexpr long long TEST_INT_MIN_ABS_LONG = 2147483648LL;
+  constexpr int TEST_NINE = 9;
+  constexpr int TEST_SEVEN = 7;
+  constexpr int TEST_SIX = 6;
+  constexpr int TEST_SIXTEEN = 16;
+  constexpr int TEST_THIRTEEN = 13;
+  constexpr int TEST_THIRTY_THREE = 33;
+  constexpr int TEST_TWELVE = 12;
   constexpr unsigned int RANDOM_SEED = 20261123U;
   constexpr int RANDOM_CASE_COUNT = 200;
   constexpr int ROUND_TRIP_CASE_COUNT = 100;
@@ -19,42 +34,42 @@ namespace {
   constexpr int MIN_ELEMENT = -1000;
   constexpr int MAX_ELEMENT = 1000;
 
-  int checksCount = 0;
-  int failuresCount = 0;
+  int checks_count = 0;
+  int failures_count = 0;
 
   void checkLongLong(long long expected, long long actual, const std::string &label)
   {
-    ++checksCount;
+    ++checks_count;
     if (expected != actual) {
-      ++failuresCount;
+      ++failures_count;
       std::cout << "FAIL " << label << ": expected " << expected << ", actual " << actual << '\n';
     }
   }
 
   void checkString(const std::string &expected, const std::string &actual, const std::string &label)
   {
-    ++checksCount;
+    ++checks_count;
     if (expected != actual) {
-      ++failuresCount;
+      ++failures_count;
       std::cout << "FAIL " << label << ": expected \"" << expected << "\", actual \"" << actual << "\"\n";
     }
   }
 
   void checkStatus(sharov::MatrixReadStatus expected, sharov::MatrixReadStatus actual, const std::string &label)
   {
-    ++checksCount;
+    ++checks_count;
     if (expected != actual) {
-      ++failuresCount;
+      ++failures_count;
       std::cout << "FAIL " << label << ": expected status " << static_cast< int >(expected) << ", actual "
                 << static_cast< int >(actual) << '\n';
     }
   }
 
   sharov::MatrixReadStatus readMatrixText(
-      const std::string &text, int maxElementCount, std::vector< long long > &values, sharov::MatrixSize &size)
+      const std::string &text, int max_element_count, std::vector< long long > &values, sharov::MatrixSize &size)
   {
     std::istringstream input(text);
-    const sharov::MatrixReadStatus sizeStatus = sharov::readMatrixSize(input, maxElementCount, size);
+    const sharov::MatrixReadStatus sizeStatus = sharov::readMatrixSize(input, max_element_count, size);
     if (sizeStatus != sharov::MatrixReadStatus::success) {
       return sizeStatus;
     }
@@ -89,18 +104,18 @@ namespace {
 
   void testMatrixAccess()
   {
-    std::vector< long long > data = {1, 2, 3, 4, 5, 6};
+    std::vector< long long > data = {1, 2, 3, 4, TEST_FIVE, TEST_SIX};
     sharov::Matrix matrix(data.data(), 2, 3);
     checkLongLong(2, matrix.getRows(), "access: rows");
     checkLongLong(3, matrix.getCols(), "access: columns");
-    checkLongLong(6, matrix.getElementCount(), "access: element count");
+    checkLongLong(TEST_SIX, matrix.getElementCount(), "access: element count");
     checkLongLong(3, matrix.at(0, 2), "access: element (0, 2)");
     checkLongLong(4, matrix.at(1, 0), "access: element (1, 0)");
-    matrix.at(1, 2) = 42;
-    checkLongLong(42, data[5], "access: write through at()");
-    const sharov::Matrix &readOnlyMatrix = matrix;
-    checkLongLong(42, readOnlyMatrix.at(1, 2), "access: const element (1, 2)");
-    checkLongLong(42, readOnlyMatrix.getData()[5], "access: const data");
+    matrix.at(1, 2) = TEST_FORTY_TWO;
+    checkLongLong(TEST_FORTY_TWO, data[TEST_FIVE], "access: write through at()");
+    const sharov::Matrix &read_only_matrix = matrix;
+    checkLongLong(TEST_FORTY_TWO, read_only_matrix.at(1, 2), "access: const element (1, 2)");
+    checkLongLong(TEST_FORTY_TWO, read_only_matrix.getData()[TEST_FIVE], "access: const data");
   }
 
   void testMinAntiDiagonal()
@@ -109,40 +124,42 @@ namespace {
     const sharov::Matrix matrix2x2(data2x2.data(), 2, 2);
     checkLongLong(1, sharov::getMinAntiDiagonalSum(matrix2x2), "MIN-SUM: 2x2 1 2 3 4");
 
-    std::vector< long long > data3x3 = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+    std::vector< long long > data3x3 = {1, 2, 3, 4, TEST_FIVE, TEST_SIX, TEST_SEVEN, TEST_EIGHT, TEST_NINE};
     const sharov::Matrix matrix3x3(data3x3.data(), 3, 3);
     checkLongLong(1, sharov::getMinAntiDiagonalSum(matrix3x3), "MIN-SUM: 3x3 1..9");
 
-    std::vector< long long > data2x3 = {1, 2, 3, 4, 5, 6};
+    std::vector< long long > data2x3 = {1, 2, 3, 4, TEST_FIVE, TEST_SIX};
     const sharov::Matrix matrix2x3(data2x3.data(), 2, 3);
     checkLongLong(1, sharov::getMinAntiDiagonalSum(matrix2x3), "MIN-SUM: 2x3 top-left square");
 
-    std::vector< long long > data3x2 = {9, 8, 1, 2, 3, 4};
+    std::vector< long long > data3x2 = {TEST_NINE, TEST_EIGHT, 1, 2, 3, 4};
     const sharov::Matrix matrix3x2(data3x2.data(), 3, 2);
     checkLongLong(2, sharov::getMinAntiDiagonalSum(matrix3x2), "MIN-SUM: 3x2 top-left square");
 
-    std::vector< long long > dataNegative = {-1, -2, -3, -4, -5, -6, -7, -8, -9};
-    const sharov::Matrix matrixNegative(dataNegative.data(), 3, 3);
-    checkLongLong(-15, sharov::getMinAntiDiagonalSum(matrixNegative), "MIN-SUM: 3x3 negative");
+    std::vector< long long > data_negative
+        = {-1, -2, -3, -4, -TEST_FIVE, -TEST_SIX, -TEST_SEVEN, -TEST_EIGHT, -TEST_NINE};
+    const sharov::Matrix matrixNegative(data_negative.data(), 3, 3);
+    checkLongLong(-TEST_FIFTEEN, sharov::getMinAntiDiagonalSum(matrixNegative), "MIN-SUM: 3x3 negative");
 
-    std::vector< long long > dataSingle = {-7};
-    const sharov::Matrix matrixSingle(dataSingle.data(), 1, 1);
-    checkLongLong(-7, sharov::getMinAntiDiagonalSum(matrixSingle), "MIN-SUM: 1x1");
+    std::vector< long long > data_single = {-TEST_SEVEN};
+    const sharov::Matrix matrixSingle(data_single.data(), 1, 1);
+    checkLongLong(-TEST_SEVEN, sharov::getMinAntiDiagonalSum(matrixSingle), "MIN-SUM: 1x1");
 
-    std::vector< long long > dataRow = {5, 4, 3, 2, 1};
-    const sharov::Matrix matrixRow(dataRow.data(), 1, 5);
-    checkLongLong(5, sharov::getMinAntiDiagonalSum(matrixRow), "MIN-SUM: 1x5");
+    std::vector< long long > data_row = {TEST_FIVE, 4, 3, 2, 1};
+    const sharov::Matrix matrixRow(data_row.data(), 1, 5);
+    checkLongLong(TEST_FIVE, sharov::getMinAntiDiagonalSum(matrixRow), "MIN-SUM: 1x5");
 
-    std::vector< long long > dataColumn = {5, 4, 3, 2, 1};
-    const sharov::Matrix matrixColumn(dataColumn.data(), 5, 1);
-    checkLongLong(5, sharov::getMinAntiDiagonalSum(matrixColumn), "MIN-SUM: 5x1");
+    std::vector< long long > data_column = {TEST_FIVE, 4, 3, 2, 1};
+    const sharov::Matrix matrixColumn(data_column.data(), 5, 1);
+    checkLongLong(TEST_FIVE, sharov::getMinAntiDiagonalSum(matrixColumn), "MIN-SUM: 5x1");
 
-    std::vector< long long > data4x4 = {-1, 2, -3, 4, 5, -6, 7, -8, -9, 10, -11, 12, 13, -14, 15, -16};
+    std::vector< long long > data4x4 = {-1, 2, -3, 4, TEST_FIVE, -TEST_SIX, TEST_SEVEN, -TEST_EIGHT, -TEST_NINE, 10,
+        -TEST_ELEVEN, TEST_TWELVE, TEST_THIRTEEN, -TEST_FOURTEEN, TEST_FIFTEEN, -TEST_SIXTEEN};
     const sharov::Matrix matrix4x4(data4x4.data(), 4, 4);
-    checkLongLong(-33, sharov::getMinAntiDiagonalSum(matrix4x4), "MIN-SUM: 4x4 mixed");
+    checkLongLong(-TEST_THIRTY_THREE, sharov::getMinAntiDiagonalSum(matrix4x4), "MIN-SUM: 4x4 mixed");
 
-    std::vector< long long > emptyData;
-    const sharov::Matrix emptyMatrix(emptyData.data(), 0, 0);
+    std::vector< long long > empty_data;
+    const sharov::Matrix emptyMatrix(empty_data.data(), 0, 0);
     checkLongLong(0, sharov::getMinAntiDiagonalSum(emptyMatrix), "MIN-SUM: 0x0");
   }
 
@@ -178,11 +195,11 @@ namespace {
 
     const std::vector< long long > zeros5x5
         = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    checkString(
-        "5 5 1 1 1 1 1 1 2 2 2 1 1 2 3 2 1 1 2 2 2 1 1 1 1 1 1\n", waveResult(zeros5x5, 5, 5), "FLL: 5x5 zeros");
+    checkString("5 5 1 1 1 1 1 1 2 2 2 1 1 2 3 2 1 1 2 2 2 1 1 1 1 1 1\n", waveResult(zeros5x5, TEST_FIVE, TEST_FIVE),
+        "FLL: 5x5 zeros");
 
     const std::vector< long long > zeros3x5 = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    checkString("3 5 1 1 1 1 1 1 2 2 2 1 1 1 1 1 1\n", waveResult(zeros3x5, 3, 5), "FLL: 3x5 zeros");
+    checkString("3 5 1 1 1 1 1 1 2 2 2 1 1 1 1 1 1\n", waveResult(zeros3x5, 3, TEST_FIVE), "FLL: 3x5 zeros");
 
     const std::vector< long long > zeros1x4 = {0, 0, 0, 0};
     checkString("1 4 1 1 1 1\n", waveResult(zeros1x4, 1, 4), "FLL: 1x4 zeros");
@@ -193,22 +210,22 @@ namespace {
 
   void testStorage()
   {
-    sharov::FixedMatrixStorage fixedStorage;
-    checkLongLong(sharov::MAX_STACK_ELEMENT_COUNT, fixedStorage.getCapacity(), "storage: fixed capacity");
-    fixedStorage.getData()[0] = 7;
-    checkLongLong(7, fixedStorage.getData()[0], "storage: fixed data write");
-    const sharov::FixedMatrixStorage &readOnlyFixedStorage = fixedStorage;
-    checkLongLong(7, readOnlyFixedStorage.getData()[0], "storage: fixed const data");
+    sharov::FixedMatrixStorage fixed_storage;
+    checkLongLong(sharov::MAX_STACK_ELEMENT_COUNT, fixed_storage.getCapacity(), "storage: fixed capacity");
+    fixed_storage.getData()[0] = TEST_SEVEN;
+    checkLongLong(TEST_SEVEN, fixed_storage.getData()[0], "storage: fixed data write");
+    const sharov::FixedMatrixStorage &read_only_fixed_storage = fixed_storage;
+    checkLongLong(TEST_SEVEN, read_only_fixed_storage.getData()[0], "storage: fixed const data");
 
-    sharov::DynamicMatrixStorage dynamicStorage(5);
-    checkLongLong(5, dynamicStorage.getCapacity(), "storage: dynamic capacity");
-    checkLongLong(1, dynamicStorage.isAllocated() ? 1 : 0, "storage: dynamic is allocated");
-    long long *const dynamicData = dynamicStorage.getData();
-    for (int index = 0; index < 5; ++index) {
+    sharov::DynamicMatrixStorage dynamic_storage(TEST_FIVE);
+    checkLongLong(TEST_FIVE, dynamic_storage.getCapacity(), "storage: dynamic capacity");
+    checkLongLong(1, dynamic_storage.isAllocated() ? 1 : 0, "storage: dynamic is allocated");
+    long long *const dynamicData = dynamic_storage.getData();
+    for (int index = 0; index < TEST_FIVE; ++index) {
       dynamicData[index] = index * 2;
     }
-    const sharov::DynamicMatrixStorage &readOnlyDynamicStorage = dynamicStorage;
-    checkLongLong(8, readOnlyDynamicStorage.getData()[4], "storage: dynamic data write");
+    const sharov::DynamicMatrixStorage &read_only_dynamic_storage = dynamic_storage;
+    checkLongLong(TEST_EIGHT, read_only_dynamic_storage.getData()[4], "storage: dynamic data write");
 
     const sharov::DynamicMatrixStorage emptyStorage(0);
     checkLongLong(0, emptyStorage.getCapacity(), "storage: empty dynamic capacity");
@@ -223,13 +240,13 @@ namespace {
         readMatrixText("3 3 1 2 3 4 5 6 7 8 9", sharov::MAX_STACK_ELEMENT_COUNT, values, size), "read: valid matrix");
     checkLongLong(3, size.rows, "read: rows");
     checkLongLong(3, size.columns, "read: columns");
-    checkLongLong(9, static_cast< long long >(values.size()), "read: stored element count");
-    checkLongLong(7, values[6], "read: stored element value");
+    checkLongLong(TEST_NINE, static_cast< long long >(values.size()), "read: stored element count");
+    checkLongLong(TEST_SEVEN, values[TEST_SIX], "read: stored element value");
 
     checkStatus(sharov::MatrixReadStatus::success,
         readMatrixText("2 3\n1 2 3\n4 5 6\n", sharov::MAX_STACK_ELEMENT_COUNT, values, size),
         "read: matrix with line breaks");
-    checkLongLong(6, static_cast< long long >(values.size()), "read: line break element count");
+    checkLongLong(TEST_SIX, static_cast< long long >(values.size()), "read: line break element count");
 
     checkStatus(sharov::MatrixReadStatus::success,
         readMatrixText("2 2 1 2 3 4   \n\n", sharov::MAX_STACK_ELEMENT_COUNT, values, size),
@@ -242,11 +259,11 @@ namespace {
     checkStatus(sharov::MatrixReadStatus::success,
         readMatrixText("2 2 1 2 3 -2147483648", sharov::MAX_STACK_ELEMENT_COUNT, values, size),
         "read: INT_MIN element");
-    checkLongLong(-2147483648LL, values[3], "read: INT_MIN value");
+    checkLongLong(-TEST_INT_MIN_ABS_LONG, values[3], "read: INT_MIN value");
 
     checkStatus(sharov::MatrixReadStatus::success,
         readMatrixText("2 2 1 2 3 2147483647", sharov::MAX_STACK_ELEMENT_COUNT, values, size), "read: INT_MAX element");
-    checkLongLong(2147483647LL, values[3], "read: INT_MAX value");
+    checkLongLong(TEST_INT_MAX_LONG, values[3], "read: INT_MAX value");
 
     checkStatus(sharov::MatrixReadStatus::success, readMatrixText("0 0", sharov::MAX_STACK_ELEMENT_COUNT, values, size),
         "read: empty matrix");
@@ -256,7 +273,7 @@ namespace {
     checkStatus(sharov::MatrixReadStatus::success, readMatrixText("0 5", sharov::MAX_STACK_ELEMENT_COUNT, values, size),
         "read: zero row matrix");
     checkLongLong(0, size.rows, "read: zero row count");
-    checkLongLong(5, size.columns, "read: zero row columns");
+    checkLongLong(TEST_FIVE, size.columns, "read: zero row columns");
 
     checkStatus(sharov::MatrixReadStatus::notEnoughElements,
         readMatrixText("10000 1", sharov::MAX_STACK_ELEMENT_COUNT, values, size),
@@ -316,11 +333,11 @@ namespace {
         "read error: dimension product overflow rectangle");
   }
 
-  std::string formatMatrixText(const std::string &text, int maxElementCount)
+  std::string formatMatrixText(const std::string &text, int max_element_count)
   {
     std::vector< long long > values;
     sharov::MatrixSize size = {0, 0};
-    const sharov::MatrixReadStatus status = readMatrixText(text, maxElementCount, values, size);
+    const sharov::MatrixReadStatus status = readMatrixText(text, max_element_count, values, size);
     if (status != sharov::MatrixReadStatus::success) {
       return "read error";
     }
@@ -362,12 +379,12 @@ namespace {
 
     checkStatus(sharov::MatrixReadStatus::success, readMatrixText("0 0", sharov::MAX_STACK_ELEMENT_COUNT, values, size),
         "example 0x0: read");
-    sharov::Matrix emptyMatrix(values.data(), size.rows, size.columns);
-    checkLongLong(0, sharov::getMinAntiDiagonalSum(emptyMatrix), "example 0x0: MIN-SUM-MDG");
-    sharov::addWaveLayerIncrements(emptyMatrix);
-    std::ostringstream outputEmpty;
-    sharov::writeMatrix(outputEmpty, emptyMatrix);
-    checkString("0 0\n", outputEmpty.str(), "example 0x0: FLL-INC-WAV");
+    sharov::Matrix empty_matrix(values.data(), size.rows, size.columns);
+    checkLongLong(0, sharov::getMinAntiDiagonalSum(empty_matrix), "example 0x0: MIN-SUM-MDG");
+    sharov::addWaveLayerIncrements(empty_matrix);
+    std::ostringstream output_empty;
+    sharov::writeMatrix(output_empty, empty_matrix);
+    checkString("0 0\n", output_empty.str(), "example 0x0: FLL-INC-WAV");
   }
 
   void testRandomMinAntiDiagonal()
@@ -375,7 +392,7 @@ namespace {
     std::mt19937 generator(RANDOM_SEED);
     std::uniform_int_distribution< int > dimensions(MIN_DIMENSION, MAX_DIMENSION);
     std::uniform_int_distribution< int > values(MIN_ELEMENT, MAX_ELEMENT);
-    for (int caseIndex = 0; caseIndex < RANDOM_CASE_COUNT; ++caseIndex) {
+    for (int case_index = 0; case_index < RANDOM_CASE_COUNT; ++case_index) {
       const int rows = dimensions(generator);
       const int columns = dimensions(generator);
       std::vector< long long > storage(static_cast< std::size_t >(rows * columns), 0);
@@ -393,7 +410,7 @@ namespace {
     std::mt19937 generator(RANDOM_SEED);
     std::uniform_int_distribution< int > dimensions(MIN_DIMENSION, MAX_DIMENSION);
     std::uniform_int_distribution< int > values(MIN_ELEMENT, MAX_ELEMENT);
-    for (int caseIndex = 0; caseIndex < ROUND_TRIP_CASE_COUNT; ++caseIndex) {
+    for (int case_index = 0; case_index < ROUND_TRIP_CASE_COUNT; ++case_index) {
       const int rows = dimensions(generator);
       const int columns = dimensions(generator);
       const int elementCount = rows * columns;
@@ -405,20 +422,21 @@ namespace {
       std::ostringstream output;
       sharov::writeMatrix(output, matrix);
       std::vector< long long > restored;
-      sharov::MatrixSize restoredSize = {0, 0};
+      sharov::MatrixSize restored_size = {0, 0};
       const sharov::MatrixReadStatus status
-          = readMatrixText(output.str(), sharov::MAX_STACK_ELEMENT_COUNT, restored, restoredSize);
-      ++checksCount;
-      if (status != sharov::MatrixReadStatus::success || restoredSize.rows != rows || restoredSize.columns != columns) {
-        ++failuresCount;
-        std::cout << "FAIL random round trip " << caseIndex << ": size or status differs\n";
+          = readMatrixText(output.str(), sharov::MAX_STACK_ELEMENT_COUNT, restored, restored_size);
+      ++checks_count;
+      if (status != sharov::MatrixReadStatus::success || restored_size.rows != rows
+          || restored_size.columns != columns) {
+        ++failures_count;
+        std::cout << "FAIL random round trip " << case_index << ": size or status differs\n";
         continue;
       }
       for (int index = 0; index < elementCount; ++index) {
-        ++checksCount;
+        ++checks_count;
         if (restored[static_cast< std::size_t >(index)] != original[static_cast< std::size_t >(index)]) {
-          ++failuresCount;
-          std::cout << "FAIL random round trip " << caseIndex << ": element " << index << " differs\n";
+          ++failures_count;
+          std::cout << "FAIL random round trip " << case_index << ": element " << index << " differs\n";
         }
       }
     }
@@ -437,10 +455,10 @@ int main()
   testAssignmentExamples();
   testRandomMinAntiDiagonal();
   testRandomRoundTrip();
-  if (failuresCount == 0) {
-    std::cout << "ALL TESTS PASSED: " << checksCount << " checks\n";
+  if (failures_count == 0) {
+    std::cout << "ALL TESTS PASSED: " << checks_count << " checks\n";
     return 0;
   }
-  std::cout << "TESTS FAILED: " << failuresCount << " of " << checksCount << " checks failed\n";
+  std::cout << "TESTS FAILED: " << failures_count << " of " << checks_count << " checks failed\n";
   return 1;
 }

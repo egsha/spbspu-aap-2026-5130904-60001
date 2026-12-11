@@ -12,19 +12,19 @@ namespace sharov {
       return 0;
     }
     long long minimum = 0;
-    bool hasValue = false;
+    bool has_value = false;
     const int diagonalCount = 2 * size - 1;
-    for (int diagonalIndex = 0; diagonalIndex < diagonalCount; ++diagonalIndex) {
+    for (int diagonal_index = 0; diagonal_index < diagonalCount; ++diagonal_index) {
       long long sum = 0;
       for (int row = 0; row < size; ++row) {
-        const int column = diagonalIndex - row;
+        const int column = diagonal_index - row;
         if (column >= 0 && column < size) {
           sum += matrix.at(row, column);
         }
       }
-      if (!hasValue || sum < minimum) {
+      if (!has_value || sum < minimum) {
         minimum = sum;
-        hasValue = true;
+        has_value = true;
       }
     }
     return minimum;

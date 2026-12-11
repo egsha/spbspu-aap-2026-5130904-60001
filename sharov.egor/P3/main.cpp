@@ -19,38 +19,38 @@ namespace sharov {
       return size.rows * size.columns;
     }
 
-    int writeResults(Matrix &matrix, const char *const outputPath)
+    int writeResults(Matrix &matrix, const char *const output_path)
     {
-      std::ofstream output(outputPath);
+      std::ofstream output(output_path);
       if (!output.is_open()) {
-        std::cerr << "output error: cannot open file '" << outputPath << "'\n";
+        std::cerr << "output error: cannot open file '" << output_path << "'\n";
         return DATA_ERROR_CODE;
       }
       output << getMinAntiDiagonalSum(matrix) << '\n';
       addWaveLayerIncrements(matrix);
       writeMatrix(output, matrix);
       if (!output) {
-        std::cerr << "output error: cannot write results to '" << outputPath << "'\n";
+        std::cerr << "output error: cannot write results to '" << output_path << "'\n";
         return DATA_ERROR_CODE;
       }
       return SUCCESS_CODE;
     }
 
-    int loadElementsAndWrite(std::istream &input, Matrix &matrix, const char *const outputPath)
+    int loadElementsAndWrite(std::istream &input, Matrix &matrix, const char *const output_path)
     {
       const MatrixReadStatus elementsStatus = readMatrixElements(input, matrix);
       if (elementsStatus != MatrixReadStatus::success) {
         std::cerr << getMatrixReadMessage(elementsStatus) << '\n';
         return DATA_ERROR_CODE;
       }
-      return writeResults(matrix, outputPath);
+      return writeResults(matrix, output_path);
     }
 
-    int processMatrix(const char *const inputPath, const char *const outputPath, StorageKind kind)
+    int processMatrix(const char *const input_path, const char *const output_path, StorageKind kind)
     {
-      std::ifstream input(inputPath);
+      std::ifstream input(input_path);
       if (!input.is_open()) {
-        std::cerr << "input error: cannot open file '" << inputPath << "'\n";
+        std::cerr << "input error: cannot open file '" << input_path << "'\n";
         return DATA_ERROR_CODE;
       }
       const bool isFixedStorage = kind == StorageKind::fixed;
@@ -64,7 +64,7 @@ namespace sharov {
       if (isFixedStorage) {
         FixedMatrixStorage storage;
         Matrix matrix(storage.getData(), size.rows, size.columns);
-        return loadElementsAndWrite(input, matrix, outputPath);
+        return loadElementsAndWrite(input, matrix, output_path);
       }
       DynamicMatrixStorage storage(getElementCount(size));
       if (!storage.isAllocated()) {
@@ -72,7 +72,7 @@ namespace sharov {
         return DATA_ERROR_CODE;
       }
       Matrix matrix(storage.getData(), size.rows, size.columns);
-      return loadElementsAndWrite(input, matrix, outputPath);
+      return loadElementsAndWrite(input, matrix, output_path);
     }
   }
 

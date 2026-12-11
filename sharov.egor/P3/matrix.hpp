@@ -20,7 +20,7 @@ namespace sharov {
 
   class DynamicMatrixStorage {
   public:
-    explicit DynamicMatrixStorage(int elementCount);
+    explicit DynamicMatrixStorage(int element_count);
     DynamicMatrixStorage(const DynamicMatrixStorage &other) = delete;
     DynamicMatrixStorage &operator=(const DynamicMatrixStorage &other) = delete;
     ~DynamicMatrixStorage();

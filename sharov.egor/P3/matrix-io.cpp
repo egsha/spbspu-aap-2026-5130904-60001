@@ -24,17 +24,17 @@ namespace sharov {
       }
       const long long limit = isNegative ? -static_cast< long long >(INT_MIN) : static_cast< long long >(INT_MAX);
       long long magnitude = 0;
-      int digitCount = 0;
+      int digit_count = 0;
       while (character != EOF && std::isdigit(character) != 0) {
         const int digit = character - '0';
         if (magnitude > (limit - digit) / 10) {
           return TokenStatus::valueOverflow;
         }
         magnitude = magnitude * 10 + digit;
-        ++digitCount;
+        ++digit_count;
         character = input.get();
       }
-      if (digitCount == 0) {
+      if (digit_count == 0) {
         return TokenStatus::invalidToken;
       }
       if (character != EOF && std::isspace(character) == 0) {
@@ -55,12 +55,12 @@ namespace sharov {
       return MatrixReadStatus::notEnoughElements;
     }
 
-    MatrixReadStatus readDimension(std::istream &input, bool isFirstDimension, int &value)
+    MatrixReadStatus readDimension(std::istream &input, bool is_first_dimension, int &value)
     {
       int number = 0;
       const TokenStatus status = readInteger(input, number);
       if (status == TokenStatus::endOfInput) {
-        return isFirstDimension ? MatrixReadStatus::emptyInput : MatrixReadStatus::notEnoughElements;
+        return is_first_dimension ? MatrixReadStatus::emptyInput : MatrixReadStatus::notEnoughElements;
       }
       if (status != TokenStatus::number) {
         return mapTokenStatus(status);
@@ -73,7 +73,7 @@ namespace sharov {
     }
   }
 
-  MatrixReadStatus readMatrixSize(std::istream &input, int maxElementCount, MatrixSize &size)
+  MatrixReadStatus readMatrixSize(std::istream &input, int max_element_count, MatrixSize &size)
   {
     int rows = 0;
     MatrixReadStatus status = readDimension(input, true, rows);
@@ -86,7 +86,7 @@ namespace sharov {
       return status;
     }
     const long long elementCount = static_cast< long long >(rows) * columns;
-    if (elementCount > maxElementCount) {
+    if (elementCount > max_element_count) {
       return MatrixReadStatus::elementLimitExceeded;
     }
     size.rows = rows;
@@ -106,8 +106,8 @@ namespace sharov {
       }
       data[index] = number;
     }
-    int extraNumber = 0;
-    const TokenStatus status = readInteger(input, extraNumber);
+    int extra_number = 0;
+    const TokenStatus status = readInteger(input, extra_number);
     if (status == TokenStatus::number) {
       return MatrixReadStatus::extraElements;
     }

@@ -23,7 +23,7 @@ namespace sharov {
     int columns;
   };
 
-  MatrixReadStatus readMatrixSize(std::istream &input, int maxElementCount, MatrixSize &size);
+  MatrixReadStatus readMatrixSize(std::istream &input, int max_element_count, MatrixSize &size);
   MatrixReadStatus readMatrixElements(std::istream &input, Matrix &matrix);
   const char *getMatrixReadMessage(MatrixReadStatus status);
   void writeMatrix(std::ostream &output, const Matrix &matrix);

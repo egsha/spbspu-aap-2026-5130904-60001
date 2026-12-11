@@ -26,13 +26,13 @@ namespace sharov {
     return MAX_STACK_ELEMENT_COUNT;
   }
 
-  DynamicMatrixStorage::DynamicMatrixStorage(int elementCount):
+  DynamicMatrixStorage::DynamicMatrixStorage(int element_count):
     data_(nullptr),
     capacity_(0)
   {
-    if (elementCount >= 0) {
-      data_ = new (std::nothrow) long long[static_cast< std::size_t >(elementCount)];
-      capacity_ = elementCount;
+    if (element_count >= 0) {
+      data_ = new (std::nothrow) long long[static_cast< std::size_t >(element_count)];
+      capacity_ = element_count;
     }
   }
 
